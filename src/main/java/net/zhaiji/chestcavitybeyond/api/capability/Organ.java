@@ -182,7 +182,7 @@ public class Organ {
     /**
      * 包装指定物品当前注册的器官。
      * <p>
-     * 从 {@link OrganManager#getRegistry()} 中读取 {@code item} 对应的原始 {@link Organ}，
+     * 从 {@link OrganManager#getOrgan(Item)} 中读取 {@code item} 对应的原始 {@link Organ}，
      * 并创建一个只包含器官行为覆盖项的构建器。未被覆盖的属性和回调都会继承原器官；
      * 调用 {@link AbstractBuilder#build()} 会把新 {@link Organ} 自动写回同一个物品的注册表项，
      * 只替换 Organ，不创建或替换 Item。

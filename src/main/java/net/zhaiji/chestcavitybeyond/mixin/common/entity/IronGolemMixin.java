@@ -2,6 +2,8 @@ package net.zhaiji.chestcavitybeyond.mixin.common.entity;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.golem.AbstractGolem;
@@ -12,6 +14,7 @@ import net.zhaiji.chestcavitybeyond.register.InitAttribute;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(IronGolem.class)
 public abstract class IronGolemMixin extends AbstractGolem {
@@ -49,7 +52,7 @@ public abstract class IronGolemMixin extends AbstractGolem {
 
 
     /**
-     * 此方法的实现转到{@link LivingEntityMixin#chestCavityBeyond$hurt}
+     * 此方法的实现转到{@link LivingEntityMixin#chestCavityBeyond$hurtServer(ServerLevel, DamageSource, float, CallbackInfoReturnable)}
      */
     @WrapWithCondition(
         method = "doHurtTarget(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;)Z",
