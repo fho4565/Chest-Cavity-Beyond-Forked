@@ -20,10 +20,10 @@ import net.minecraft.world.item.ItemStack;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
 import net.zhaiji.chestcavitybeyond.api.AttributeBonus;
 import net.zhaiji.chestcavitybeyond.api.ChestCavityType;
-import net.zhaiji.chestcavitybeyond.client.manager.EasterEggManager;
-import net.zhaiji.chestcavitybeyond.manager.ChestCavityTypeManager;
-import net.zhaiji.chestcavitybeyond.manager.ItemTagManager;
-import net.zhaiji.chestcavitybeyond.manager.OrganManager;
+import net.zhaiji.chestcavitybeyond.client.easteregg.EasterEggManager;
+import net.zhaiji.chestcavitybeyond.core.manager.ChestCavityTypeManager;
+import net.zhaiji.chestcavitybeyond.core.manager.ItemTagManager;
+import net.zhaiji.chestcavitybeyond.core.manager.OrganManager;
 import net.zhaiji.chestcavitybeyond.util.ChestCavityUtil;
 
 import java.util.ArrayList;

@@ -9,7 +9,7 @@ import net.minecraft.client.renderer.entity.EnderDragonRenderer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
+import net.zhaiji.chestcavitybeyond.core.config.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.client.manager.ClientJukeboxManager;
 import net.zhaiji.chestcavitybeyond.client.sound.PortableJukeboxSoundInstance;
 import net.zhaiji.chestcavitybeyond.register.InitAttribute;

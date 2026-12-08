@@ -7,8 +7,8 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.network.codec.StreamCodec;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
-import net.zhaiji.chestcavitybeyond.recipe.AlchemistGlandRecipe;
-import net.zhaiji.chestcavitybeyond.recipe.VenomGlandRecipe;
+import net.zhaiji.chestcavitybeyond.world.recipe.AlchemistGlandRecipe;
+import net.zhaiji.chestcavitybeyond.world.recipe.VenomGlandRecipe;
 
 import java.util.function.Supplier;
 

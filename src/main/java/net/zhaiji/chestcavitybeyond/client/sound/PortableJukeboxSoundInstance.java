@@ -12,9 +12,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.JukeboxSong;
 import net.minecraft.world.phys.AABB;
-import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
+import net.zhaiji.chestcavitybeyond.core.attachment.ChestCavityData;
 import net.zhaiji.chestcavitybeyond.client.manager.ClientJukeboxManager;
-import net.zhaiji.chestcavitybeyond.item.PortableJukeboxItem;
+import net.zhaiji.chestcavitybeyond.world.item.PortableJukeboxItem;
 import net.zhaiji.chestcavitybeyond.util.ChestCavityUtil;
 import org.jetbrains.annotations.Nullable;
 

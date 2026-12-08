@@ -1,7 +1,7 @@
 package net.zhaiji.chestcavitybeyond.compat;
 
 import net.minecraft.resources.Identifier;
-import net.zhaiji.chestcavitybeyond.manager.ChestCavityTypeManager;
+import net.zhaiji.chestcavitybeyond.core.manager.ChestCavityTypeManager;
 
 /**
  * 第三方模组胸腔类型兼容注册管理器

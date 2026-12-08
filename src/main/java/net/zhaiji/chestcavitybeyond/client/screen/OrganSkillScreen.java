@@ -17,8 +17,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.zhaiji.chestcavitybeyond.api.capability.Organ;
-import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
-import net.zhaiji.chestcavitybeyond.client.key.KeyMappings;
+import net.zhaiji.chestcavitybeyond.core.attachment.ChestCavityData;
+import net.zhaiji.chestcavitybeyond.client.keymapping.KeyMappings;
 import net.zhaiji.chestcavitybeyond.util.ChestCavityUtil;
 
 import java.util.ArrayList;
@@ -210,11 +210,11 @@ public class OrganSkillScreen extends Screen {
         int textHeight = font.lineHeight * 3;
         if (dvdX + textWidth > width || dvdX < 0) {
             dvdXSpeed *= -1;
-            dvdX = Math.max(0, Math.min(dvdX, width - textWidth));
+            dvdX = Math.clamp(dvdX, 0, width - textWidth);
         }
         if (dvdY + textHeight > height || dvdY < 0) {
             dvdYSpeed *= -1;
-            dvdY = Math.max(0, Math.min(dvdY, height - textHeight));
+            dvdY = Math.clamp(dvdY, 0, height - textHeight);
         }
         dvdX += dvdXSpeed * partialTick;
         dvdY += dvdYSpeed * partialTick;

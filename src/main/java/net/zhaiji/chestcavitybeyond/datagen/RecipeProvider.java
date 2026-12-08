@@ -15,9 +15,9 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.neoforged.neoforge.common.crafting.DifferenceIngredient;
 import net.neoforged.neoforge.common.crafting.IntersectionIngredient;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
-import net.zhaiji.chestcavitybeyond.manager.ItemTagManager;
-import net.zhaiji.chestcavitybeyond.recipe.AlchemistGlandRecipe;
-import net.zhaiji.chestcavitybeyond.recipe.VenomGlandRecipe;
+import net.zhaiji.chestcavitybeyond.core.manager.ItemTagManager;
+import net.zhaiji.chestcavitybeyond.world.recipe.AlchemistGlandRecipe;
+import net.zhaiji.chestcavitybeyond.world.recipe.VenomGlandRecipe;
 import net.zhaiji.chestcavitybeyond.register.InitItem;
 
 import java.util.List;

@@ -10,8 +10,8 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import net.zhaiji.chestcavitybeyond.api.TooltipsKeyContext;
 import net.zhaiji.chestcavitybeyond.api.capability.Organ;
-import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
-import net.zhaiji.chestcavitybeyond.client.manager.EasterEggManager;
+import net.zhaiji.chestcavitybeyond.core.attachment.ChestCavityData;
+import net.zhaiji.chestcavitybeyond.client.easteregg.EasterEggManager;
 import net.zhaiji.chestcavitybeyond.util.ChestCavityUtil;
 
 import java.util.List;

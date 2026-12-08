@@ -2,7 +2,7 @@ package net.zhaiji.chestcavitybeyond.api;
 
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
-import net.zhaiji.chestcavitybeyond.manager.ItemTagManager;
+import net.zhaiji.chestcavitybeyond.core.manager.ItemTagManager;
 
 /**
  * Tag 显示信息

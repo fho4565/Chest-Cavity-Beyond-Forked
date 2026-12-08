@@ -3,7 +3,8 @@ package net.zhaiji.chestcavitybeyond.api.goal;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
+import net.minecraft.world.entity.ai.sensing.Sensing;
+import net.zhaiji.chestcavitybeyond.core.config.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.api.ChestCavitySlotContext;
 import net.zhaiji.chestcavitybeyond.api.capability.Organ;
 import net.zhaiji.chestcavitybeyond.api.function.GoalSkillFunction;
@@ -20,52 +21,46 @@ import java.util.function.ToIntFunction;
 /**
  * 技能元数据，声明器官技能如何被 Goal 使用
  */
-public final class GoalSkillMetadata {
+public record GoalSkillMetadata(GoalSkillIntent intent, GoalSkillTargetRequirement targetRequirement,
+                                BiPredicate<Mob, SkillCacheEntry> canUse,
+                                GoalSkillRangeFunction<LivingEntity> entityRangeProvider,
+                                GoalSkillRangeFunction<BlockPos> blockRangeProvider,
+                                GoalSkillWeightFunction weightOverride, Predicate<Mob> entityFilter,
+                                @Nullable BiFunction<Mob, SkillCacheEntry, LivingEntity> entityTargetResolver,
+                                @Nullable BiFunction<Mob, SkillCacheEntry, BlockPos> blockTargetResolver,
+                                @Nullable ToIntFunction<ChestCavitySlotContext> cooldownProvider,
+                                boolean requireLineOfSight, boolean useMemoryFallback, GoalSkillFunction useSkill) {
     /**
      * 空技能元数据
      */
     public static final GoalSkillMetadata EMPTY = new GoalSkillMetadata(
-        GoalSkillIntent.NONE,
-        GoalSkillTargetRequirement.NONE,
-        (mob, skillEntry) -> false,
-        (mob, target, skillEntry) -> 0,
-        (mob, target, skillEntry) -> 0,
-        null,
-        mob -> true,
-        null, null, null,
-        false,
-        false,
-        (combatContext, slotContext) -> false
+            GoalSkillIntent.NONE,
+            GoalSkillTargetRequirement.NONE,
+            (mob, skillEntry) -> false,
+            (mob, target, skillEntry) -> 0,
+            (mob, target, skillEntry) -> 0,
+            null,
+            mob -> true,
+            null, null, null,
+            false,
+            false,
+            (combatContext, slotContext) -> false
     );
 
-    private final GoalSkillIntent intent;
-    private final GoalSkillTargetRequirement targetRequirement;
-    private final BiPredicate<Mob, SkillCacheEntry> canUse;
-    private final GoalSkillRangeFunction<LivingEntity> entityRangeProvider;
-    private final GoalSkillRangeFunction<BlockPos> blockRangeProvider;
-    private final GoalSkillWeightFunction weightOverride;
-    private final Predicate<Mob> entityFilter;
-    private final @Nullable BiFunction<Mob, SkillCacheEntry, LivingEntity> entityTargetResolver;
-    private final @Nullable BiFunction<Mob, SkillCacheEntry, BlockPos> blockTargetResolver;
-    private final @Nullable ToIntFunction<ChestCavitySlotContext> cooldownProvider;
-    private final boolean requireLineOfSight;
-    private final boolean useMemoryFallback;
-    private final GoalSkillFunction useSkill;
-
     public GoalSkillMetadata(
-        GoalSkillIntent intent,
-        GoalSkillTargetRequirement targetRequirement,
-        BiPredicate<Mob, SkillCacheEntry> canUse,
-        GoalSkillRangeFunction<LivingEntity> entityRangeProvider,
-        GoalSkillRangeFunction<BlockPos> blockRangeProvider,
-        @Nullable GoalSkillWeightFunction weightOverride,
-        Predicate<Mob> entityFilter,
-        @Nullable BiFunction<Mob, SkillCacheEntry, LivingEntity> entityTargetResolver,
-        @Nullable BiFunction<Mob, SkillCacheEntry, BlockPos> blockTargetResolver,
-        @Nullable ToIntFunction<ChestCavitySlotContext> cooldownProvider,
-        boolean requireLineOfSight,
-        boolean useMemoryFallback,
-        GoalSkillFunction useSkill
+            GoalSkillIntent intent,
+            GoalSkillTargetRequirement targetRequirement,
+            BiPredicate<Mob, SkillCacheEntry> canUse,
+            GoalSkillRangeFunction<LivingEntity> entityRangeProvider,
+            GoalSkillRangeFunction<BlockPos> blockRangeProvider,
+            @Nullable GoalSkillWeightFunction weightOverride,
+            Predicate<Mob> entityFilter,
+            @Nullable BiFunction<Mob, SkillCacheEntry, LivingEntity> entityTargetResolver,
+            @Nullable BiFunction<Mob, SkillCacheEntry, BlockPos> blockTargetResolver,
+            @Nullable ToIntFunction<ChestCavitySlotContext> cooldownProvider,
+            boolean requireLineOfSight,
+            boolean useMemoryFallback,
+            GoalSkillFunction useSkill
     ) {
         this.intent = intent;
         this.targetRequirement = targetRequirement;
@@ -94,8 +89,8 @@ public final class GoalSkillMetadata {
      */
     public static Builder attack(GoalSkillFunction useSkill) {
         return new Builder(GoalSkillIntent.ATTACK, useSkill)
-            .targetRequirement(GoalSkillTargetRequirement.NONE)
-            .requireLineOfSight(true);
+                .targetRequirement(GoalSkillTargetRequirement.NONE)
+                .requireLineOfSight(true);
     }
 
     /**
@@ -103,9 +98,9 @@ public final class GoalSkillMetadata {
      */
     public static Builder targetedAttack(GoalSkillRangeFunction<LivingEntity> range, GoalSkillFunction useSkill) {
         return new Builder(GoalSkillIntent.ATTACK, useSkill)
-            .targetRequirement(GoalSkillTargetRequirement.HAS_ENTITY_TARGET)
-            .entityRange(range)
-            .requireLineOfSight(true);
+                .targetRequirement(GoalSkillTargetRequirement.HAS_ENTITY_TARGET)
+                .entityRange(range)
+                .requireLineOfSight(true);
     }
 
     /**
@@ -113,7 +108,7 @@ public final class GoalSkillMetadata {
      */
     public static Builder aoeAttack(GoalSkillFunction useSkill) {
         return new Builder(GoalSkillIntent.ATTACK_AOE, useSkill)
-            .targetRequirement(GoalSkillTargetRequirement.NONE);
+                .targetRequirement(GoalSkillTargetRequirement.NONE);
     }
 
     /**
@@ -121,7 +116,7 @@ public final class GoalSkillMetadata {
      */
     public static Builder defense(GoalSkillFunction useSkill) {
         return new Builder(GoalSkillIntent.DEFENSE, useSkill)
-            .targetRequirement(GoalSkillTargetRequirement.NONE);
+                .targetRequirement(GoalSkillTargetRequirement.NONE);
     }
 
     /**
@@ -129,7 +124,7 @@ public final class GoalSkillMetadata {
      */
     public static Builder recovery(GoalSkillFunction useSkill) {
         return new Builder(GoalSkillIntent.RECOVERY, useSkill)
-            .targetRequirement(GoalSkillTargetRequirement.NONE);
+                .targetRequirement(GoalSkillTargetRequirement.NONE);
     }
 
     /**
@@ -137,8 +132,8 @@ public final class GoalSkillMetadata {
      */
     public static Builder blockInteract(GoalSkillFunction useSkill) {
         return new Builder(GoalSkillIntent.BLOCK_INTERACT, useSkill)
-            .targetRequirement(GoalSkillTargetRequirement.HAS_BLOCK_TARGET)
-            .blockRange((mob, target, skillEntry) -> 2.0);
+                .targetRequirement(GoalSkillTargetRequirement.HAS_BLOCK_TARGET)
+                .blockRange((mob, target, skillEntry) -> 2.0);
     }
 
     /**
@@ -150,44 +145,9 @@ public final class GoalSkillMetadata {
         return this == EMPTY;
     }
 
-    public GoalSkillIntent getIntent() {
-        return intent;
-    }
-
-    public GoalSkillTargetRequirement getTargetRequirement() {
-        return targetRequirement;
-    }
-
-    public BiPredicate<Mob, SkillCacheEntry> getCanUse() {
-        return canUse;
-    }
-
-    public GoalSkillRangeFunction<LivingEntity> getEntityRangeProvider() {
-        return entityRangeProvider;
-    }
-
-    public GoalSkillRangeFunction<BlockPos> getBlockRangeProvider() {
-        return blockRangeProvider;
-    }
-
-    public @Nullable GoalSkillWeightFunction getWeightOverride() {
+    @Override
+    public @Nullable GoalSkillWeightFunction weightOverride() {
         return weightOverride;
-    }
-
-    public Predicate<Mob> getEntityFilter() {
-        return entityFilter;
-    }
-
-    public @Nullable BiFunction<Mob, SkillCacheEntry, LivingEntity> getEntityTargetResolver() {
-        return entityTargetResolver;
-    }
-
-    public @Nullable BiFunction<Mob, SkillCacheEntry, BlockPos> getBlockTargetResolver() {
-        return blockTargetResolver;
-    }
-
-    public @Nullable ToIntFunction<ChestCavitySlotContext> getCooldownProvider() {
-        return cooldownProvider;
     }
 
     /**
@@ -195,16 +155,9 @@ public final class GoalSkillMetadata {
      *
      * @return 为 true 时，目标被遮挡则该技能会被跳过
      */
-    public boolean isRequireLineOfSight() {
+    @Override
+    public boolean requireLineOfSight() {
         return requireLineOfSight;
-    }
-
-    public boolean isUseMemoryFallback() {
-        return useMemoryFallback;
-    }
-
-    public GoalSkillFunction getUseSkill() {
-        return useSkill;
     }
 
     public static class Builder {
@@ -325,7 +278,7 @@ public final class GoalSkillMetadata {
         /**
          * 设置是否要求实体能直接看到目标（两者间无方块遮挡）才能使用此技能。
          * <p>
-         * 为 true 时，Goal 会通过 {@link net.minecraft.world.entity.ai.sensing.Sensing#hasLineOfSight}
+         * 为 true 时，Goal 会通过 {@link Sensing#hasLineOfSight}
          * 检测实体与目标之间是否存在遮挡，被挡住则跳过此技能。
          * </p>
          * 默认值取决于工厂方法：{@link #attack} / {@link #targetedAttack} 为 true，
@@ -357,19 +310,19 @@ public final class GoalSkillMetadata {
 
         public GoalSkillMetadata build() {
             return new GoalSkillMetadata(
-                intent,
-                targetRequirement,
-                canUse,
-                entityRangeProvider,
-                blockRangeProvider,
-                weightOverride,
-                entityFilter,
-                entityTargetResolver,
-                blockTargetResolver,
-                cooldownProvider,
-                requireLineOfSight,
-                useMemoryFallback,
-                useSkill
+                    intent,
+                    targetRequirement,
+                    canUse,
+                    entityRangeProvider,
+                    blockRangeProvider,
+                    weightOverride,
+                    entityFilter,
+                    entityTargetResolver,
+                    blockTargetResolver,
+                    cooldownProvider,
+                    requireLineOfSight,
+                    useMemoryFallback,
+                    useSkill
             );
         }
     }

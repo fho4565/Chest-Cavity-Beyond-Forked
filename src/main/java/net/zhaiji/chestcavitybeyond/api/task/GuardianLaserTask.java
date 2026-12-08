@@ -2,7 +2,7 @@ package net.zhaiji.chestcavitybeyond.api.task;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
+import net.zhaiji.chestcavitybeyond.core.config.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.network.client.packet.AddGuardianLaserRenderTaskPacket;
 
 public class GuardianLaserTask implements IChestCavityTask {

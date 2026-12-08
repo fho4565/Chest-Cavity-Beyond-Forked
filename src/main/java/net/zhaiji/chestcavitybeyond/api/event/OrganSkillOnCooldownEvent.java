@@ -3,7 +3,7 @@ package net.zhaiji.chestcavitybeyond.api.event;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.Event;
-import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
+import net.zhaiji.chestcavitybeyond.core.attachment.ChestCavityData;
 
 /**
  * 器官技能因冷却被阻止事件

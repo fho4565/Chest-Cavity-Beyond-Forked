@@ -5,7 +5,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.effect.MobEffect;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
-import net.zhaiji.chestcavitybeyond.effect.FurnacePowerEffect;
+import net.zhaiji.chestcavitybeyond.world.effect.FurnacePowerEffect;
 
 public class InitEffect {
     public static final DeferredRegister<MobEffect> EFFECT = DeferredRegister.create(BuiltInRegistries.MOB_EFFECT, ChestCavityBeyond.MOD_ID);

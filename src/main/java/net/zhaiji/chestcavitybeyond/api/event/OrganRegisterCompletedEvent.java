@@ -4,7 +4,7 @@ import net.minecraft.world.item.Item;
 import net.neoforged.bus.api.Event;
 import net.neoforged.fml.event.IModBusEvent;
 import net.zhaiji.chestcavitybeyond.api.capability.Organ;
-import net.zhaiji.chestcavitybeyond.manager.OrganManager;
+import net.zhaiji.chestcavitybeyond.core.manager.OrganManager;
 
 import java.util.Map;
 

@@ -4,7 +4,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.ICancellableEvent;
 import net.zhaiji.chestcavitybeyond.api.ChestCavityType;
-import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
+import net.zhaiji.chestcavitybeyond.core.attachment.ChestCavityData;
 
 /**
  * 器官转换事件

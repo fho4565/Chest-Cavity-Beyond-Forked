@@ -6,7 +6,7 @@ import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.zhaiji.chestcavitybeyond.api.ChestCavityType;
-import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
+import net.zhaiji.chestcavitybeyond.core.attachment.ChestCavityData;
 
 import java.util.HashMap;
 import java.util.Map;

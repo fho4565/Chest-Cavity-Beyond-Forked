@@ -8,8 +8,8 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
-import net.zhaiji.chestcavitybeyond.builder.EnchantmentDefinitionBuilder;
-import net.zhaiji.chestcavitybeyond.manager.ItemTagManager;
+import net.zhaiji.chestcavitybeyond.core.builder.EnchantmentDefinitionBuilder;
+import net.zhaiji.chestcavitybeyond.core.manager.ItemTagManager;
 
 public class InitEnchantment {
     public static final ResourceKey<Enchantment> TELEOPERATION = ResourceKey.create(Registries.ENCHANTMENT, ChestCavityBeyond.of("teleoperation"));

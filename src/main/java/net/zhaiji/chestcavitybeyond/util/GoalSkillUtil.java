@@ -25,14 +25,14 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SuspiciousEffectHolder;
 import net.minecraft.world.level.block.state.BlockState;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
+import net.zhaiji.chestcavitybeyond.core.config.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.api.ChestCavitySlotContext;
 import net.zhaiji.chestcavitybeyond.api.goal.GoalCombatContext;
 import net.zhaiji.chestcavitybeyond.api.goal.GoalSkillIntent;
 import net.zhaiji.chestcavitybeyond.api.goal.GoalSkillMetadata;
 import net.zhaiji.chestcavitybeyond.api.goal.GoalSkillTargetResolver;
-import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
-import net.zhaiji.chestcavitybeyond.item.PortableJukeboxItem;
+import net.zhaiji.chestcavitybeyond.core.attachment.ChestCavityData;
+import net.zhaiji.chestcavitybeyond.world.item.PortableJukeboxItem;
 import net.zhaiji.chestcavitybeyond.register.InitAttribute;
 
 import java.util.Collection;

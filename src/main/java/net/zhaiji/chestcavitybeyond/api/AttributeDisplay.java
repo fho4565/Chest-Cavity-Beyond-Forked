@@ -5,7 +5,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.neoforged.neoforge.common.PercentageAttribute;
-import net.zhaiji.chestcavitybeyond.manager.AttributeDisplayManager;
+import net.zhaiji.chestcavitybeyond.core.manager.AttributeDisplayManager;
 
 import java.util.function.DoublePredicate;
 import java.util.function.Function;

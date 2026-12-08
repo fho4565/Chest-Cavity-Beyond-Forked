@@ -5,7 +5,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
+import net.zhaiji.chestcavitybeyond.core.config.ChestCavityBeyondServerConfig;
 
 import java.util.UUID;
 

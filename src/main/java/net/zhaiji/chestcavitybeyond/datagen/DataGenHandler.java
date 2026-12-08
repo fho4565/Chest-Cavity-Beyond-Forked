@@ -10,7 +10,13 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
+import net.zhaiji.chestcavitybeyond.datagen.lang.LanguageProvider;
+import net.zhaiji.chestcavitybeyond.datagen.loot.AllLootModifierProvider;
 import net.zhaiji.chestcavitybeyond.datagen.loot.ArchaeologyLootProvider;
+import net.zhaiji.chestcavitybeyond.datagen.tag.DamageTypeTagsProvider;
+import net.zhaiji.chestcavitybeyond.datagen.tag.EnchantmentTagProvider;
+import net.zhaiji.chestcavitybeyond.datagen.tag.EntityTypeTagProvider;
+import net.zhaiji.chestcavitybeyond.datagen.tag.ItemTagProvider;
 import net.zhaiji.chestcavitybeyond.register.InitDamageType;
 import net.zhaiji.chestcavitybeyond.register.InitEnchantment;
 

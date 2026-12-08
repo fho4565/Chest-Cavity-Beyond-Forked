@@ -35,11 +35,11 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDrownEvent;
 import net.neoforged.neoforge.fluids.FluidType;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
-import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
-import net.zhaiji.chestcavitybeyond.item.PortableJukeboxItem;
-import net.zhaiji.chestcavitybeyond.mixinapi.IFoodData;
-import net.zhaiji.chestcavitybeyond.mixinapi.IMobEffectInstance;
+import net.zhaiji.chestcavitybeyond.core.config.ChestCavityBeyondServerConfig;
+import net.zhaiji.chestcavitybeyond.core.attachment.ChestCavityData;
+import net.zhaiji.chestcavitybeyond.world.item.PortableJukeboxItem;
+import net.zhaiji.chestcavitybeyond.core.mixinapi.IFoodData;
+import net.zhaiji.chestcavitybeyond.core.mixinapi.IMobEffectInstance;
 import net.zhaiji.chestcavitybeyond.register.InitAttribute;
 import net.zhaiji.chestcavitybeyond.register.InitItem;
 

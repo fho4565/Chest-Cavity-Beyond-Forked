@@ -8,7 +8,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
-import net.zhaiji.chestcavitybeyond.entity.ThrownCobweb;
+import net.zhaiji.chestcavitybeyond.world.entity.ThrownCobweb;
 
 import java.util.function.Supplier;
 

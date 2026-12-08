@@ -5,7 +5,7 @@ import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.damagesource.DamageType;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
-import net.zhaiji.chestcavitybeyond.builder.DamageTypeBuilder;
+import net.zhaiji.chestcavitybeyond.core.builder.DamageTypeBuilder;
 
 public class InitDamageType {
     public static final ResourceKey<DamageType> ORGAN_LOSS = ResourceKey.create(Registries.DAMAGE_TYPE, ChestCavityBeyond.of("organ_loss"));

@@ -6,6 +6,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.RangedAttribute;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
+import net.zhaiji.chestcavitybeyond.api.OrganAttribute;
 
 public class InitAttribute {
     public static final DeferredRegister<Attribute> ATTRIBUTE = DeferredRegister.create(BuiltInRegistries.ATTRIBUTE, ChestCavityBeyond.MOD_ID);
@@ -107,4 +108,29 @@ public class InitAttribute {
                 ).setSyncable(true)
         );
     }
+
+/*    public static Holder<Attribute> registerOrganAttribute(String name) {
+        return registerOrganAttribute(name, 0,true);
+    }
+
+    public static Holder<Attribute> registerOrganAttribute(String name,boolean isBeneficial) {
+        return registerOrganAttribute(name, 0,isBeneficial);
+    }
+
+    public static Holder<Attribute> registerOrganAttribute(String name, double defaultValue,boolean isBeneficial) {
+        return registerOrganAttribute(name, defaultValue, Integer.MIN_VALUE, Integer.MAX_VALUE,isBeneficial);
+    }
+
+    public static Holder<Attribute> registerOrganAttribute(String name, double defaultValue, double minValue, double maxValue,boolean isBeneficial) {
+        return ATTRIBUTE.register(
+                name,
+                () -> new OrganAttribute(
+                        "attribute." + "chestcavitybeyond." + name,
+                        defaultValue,
+                        minValue,
+                        maxValue,
+                        isBeneficial
+                ).setSyncable(true)
+        );
+    }*/
 }

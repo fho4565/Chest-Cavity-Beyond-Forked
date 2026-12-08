@@ -3,7 +3,7 @@ package net.zhaiji.chestcavitybeyond.api.function;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.zhaiji.chestcavitybeyond.api.task.ISerializableTask;
-import net.zhaiji.chestcavitybeyond.attachment.ChestCavityData;
+import net.zhaiji.chestcavitybeyond.core.attachment.ChestCavityData;
 
 /**
  * Task反序列化器函数式接口

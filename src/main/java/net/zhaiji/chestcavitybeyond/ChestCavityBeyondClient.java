@@ -9,6 +9,7 @@ import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import net.zhaiji.chestcavitybeyond.client.event.ClientEventManager;
+import net.zhaiji.chestcavitybeyond.core.config.ChestCavityBeyondClientConfig;
 
 @Mod(value = ChestCavityBeyond.MOD_ID, dist = Dist.CLIENT)
 public class ChestCavityBeyondClient {

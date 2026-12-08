@@ -8,7 +8,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
-import net.zhaiji.chestcavitybeyond.menu.ChestCavityMenu;
+import net.zhaiji.chestcavitybeyond.world.menu.ChestCavityMenu;
 
 import java.util.List;
 

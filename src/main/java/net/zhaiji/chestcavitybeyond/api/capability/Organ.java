@@ -33,7 +33,7 @@ import net.zhaiji.chestcavitybeyond.api.function.OrganSkillFunction;
 import net.zhaiji.chestcavitybeyond.api.function.OrganTooltipConsumer;
 import net.zhaiji.chestcavitybeyond.api.function.OtherOrganChangeConsumer;
 import net.zhaiji.chestcavitybeyond.api.goal.GoalSkillMetadata;
-import net.zhaiji.chestcavitybeyond.manager.OrganManager;
+import net.zhaiji.chestcavitybeyond.core.manager.OrganManager;
 import net.zhaiji.chestcavitybeyond.register.InitEnchantment;
 import net.zhaiji.chestcavitybeyond.util.EnchantmentUtil;
 import net.zhaiji.chestcavitybeyond.util.OrganAttributeUtil;

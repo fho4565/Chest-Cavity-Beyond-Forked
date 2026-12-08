@@ -1,10 +1,10 @@
 package net.zhaiji.chestcavitybeyond.event;
 
 import net.neoforged.neoforge.event.DefaultDataComponentsBoundEvent;
-import net.zhaiji.chestcavitybeyond.manager.ChestCavityTypeManager;
+import net.zhaiji.chestcavitybeyond.core.manager.ChestCavityTypeManager;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyondServerConfig;
+import net.zhaiji.chestcavitybeyond.core.config.ChestCavityBeyondServerConfig;
 import net.zhaiji.chestcavitybeyond.compat.CompatManager;
 import net.zhaiji.chestcavitybeyond.compat.appleskin.AppleSkinCompat;
 import net.zhaiji.chestcavitybeyond.datagen.DataGenHandler;

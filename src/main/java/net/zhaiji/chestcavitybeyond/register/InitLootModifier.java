@@ -6,7 +6,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
-import net.zhaiji.chestcavitybeyond.loot.ReplaceTableLootModifier;
+import net.zhaiji.chestcavitybeyond.world.ReplaceTableLootModifier;
 
 /**
  * 全局战利品修改器类型注册

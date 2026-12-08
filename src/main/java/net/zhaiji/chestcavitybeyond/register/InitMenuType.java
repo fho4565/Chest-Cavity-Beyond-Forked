@@ -5,7 +5,7 @@ import net.minecraft.world.inventory.MenuType;
 import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
-import net.zhaiji.chestcavitybeyond.menu.ChestCavityMenu;
+import net.zhaiji.chestcavitybeyond.world.menu.ChestCavityMenu;
 
 import java.util.function.Supplier;
 

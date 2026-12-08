@@ -9,8 +9,8 @@ import net.neoforged.fml.event.IModBusEvent;
 import net.zhaiji.chestcavitybeyond.api.ChestCavityType;
 import net.zhaiji.chestcavitybeyond.api.TargetResolver;
 import net.zhaiji.chestcavitybeyond.api.function.TaskDeserializer;
-import net.zhaiji.chestcavitybeyond.manager.ChestCavityTypeManager;
-import net.zhaiji.chestcavitybeyond.manager.TaskManager;
+import net.zhaiji.chestcavitybeyond.core.manager.ChestCavityTypeManager;
+import net.zhaiji.chestcavitybeyond.core.manager.TaskManager;
 
 import java.util.function.Function;
 
