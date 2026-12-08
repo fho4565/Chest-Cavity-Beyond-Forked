@@ -21,11 +21,11 @@ public abstract class LlamaMixin extends AbstractChestedHorse {
      * 是否可以吐口水
      */
     @WrapWithCondition(
-            method = "performRangedAttack",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/animal/equine/Llama;spit(Lnet/minecraft/world/entity/LivingEntity;)V"
-            )
+        method = "performRangedAttack(Lnet/minecraft/world/entity/LivingEntity;F)V",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/animal/equine/Llama;spit(Lnet/minecraft/world/entity/LivingEntity;)V"
+        )
     )
     public boolean chestCavityBeyond$performRangedAttack(Llama instance, LivingEntity target) {
         return ChestCavityUtil.getData(this).hasOrgan(InitItem.LLAMA_LUNG.get());

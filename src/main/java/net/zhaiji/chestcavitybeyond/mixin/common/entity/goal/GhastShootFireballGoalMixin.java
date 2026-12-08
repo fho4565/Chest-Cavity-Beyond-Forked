@@ -20,9 +20,9 @@ public abstract class GhastShootFireballGoalMixin extends Goal {
      * 没有可怖属性不允许发射大火球
      */
     @Inject(
-            method = "tick",
-            at = @At("HEAD"),
-            cancellable = true
+        method = "tick()V",
+        at = @At("HEAD"),
+        cancellable = true
     )
     public void chestCavityBeyond$tick(CallbackInfo ci) {
         if (ghast.getAttributeValue(InitAttribute.GHASTLY) <= 0) {

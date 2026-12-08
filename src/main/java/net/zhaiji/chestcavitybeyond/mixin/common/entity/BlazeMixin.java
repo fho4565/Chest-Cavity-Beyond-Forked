@@ -32,8 +32,8 @@ public abstract class BlazeMixin extends Monster {
         @Definition(id = "attackStep", field = "Lnet/minecraft/world/entity/monster/Blaze$BlazeAttackGoal;attackStep:I")
         @Expression("this.attackStep <= 4")
         @ModifyExpressionValue(
-                method = "tick",
-                at = @At("MIXINEXTRAS:EXPRESSION")
+            method = "tick()V",
+            at = @At("MIXINEXTRAS:EXPRESSION")
         )
         public boolean chestCavityBeyond$tick(boolean original) {
             // 根据呕火属性，更改烈焰人可以发射的火球数量

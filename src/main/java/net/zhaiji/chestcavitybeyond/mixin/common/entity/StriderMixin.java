@@ -24,7 +24,7 @@ public abstract class StriderMixin extends Animal {
      * 将熔岩站立逻辑交由 MixinUtil 的炽足兽肾脏被动效果判断处理
      */
     @Inject(
-        method = "canStandOnFluid",
+        method = "canStandOnFluid(Lnet/minecraft/world/level/material/FluidState;)Z",
         at = @At("HEAD"),
         cancellable = true
     )
@@ -36,7 +36,7 @@ public abstract class StriderMixin extends Animal {
      * 取消原版浮力逻辑，交由 LivingEntityMixin 的 aiStep 注入处理
      */
     @Inject(
-        method = "floatStrider",
+        method = "floatStrider()V",
         at = @At("HEAD"),
         cancellable = true
     )
@@ -45,12 +45,12 @@ public abstract class StriderMixin extends Animal {
     }
 
     @Inject(
-        method = "checkFallDamage",
+        method = "checkFallDamage(DZLnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;)V",
         at = @At("HEAD"),
         cancellable = true
     )
-    public void chestCavityBeyond$checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos, CallbackInfo ci) {
-        super.checkFallDamage(y, onGround, state, pos);
+    public void chestCavityBeyond$checkFallDamage(double y, boolean onGround, BlockState state, BlockPos position, CallbackInfo ci) {
+        super.checkFallDamage(y, onGround, state, position);
         ci.cancel();
     }
 }

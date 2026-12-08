@@ -22,9 +22,9 @@ public abstract class SonicBoomMixin extends Behavior<Warden> {
     }
 
     @Inject(
-            method = "tick(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/monster/warden/Warden;J)V",
-            at = @At("HEAD"),
-            cancellable = true
+        method = "tick(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/monster/warden/Warden;J)V",
+        at = @At("HEAD"),
+        cancellable = true
     )
     public void chestCavityBeyond$tick(ServerLevel level, Warden owner, long gameTime, CallbackInfo ci) {
         // 没有幽匿核心禁止发射音爆

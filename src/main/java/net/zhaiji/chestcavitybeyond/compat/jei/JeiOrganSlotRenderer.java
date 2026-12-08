@@ -34,28 +34,34 @@ public class JeiOrganSlotRenderer implements IIngredientRenderer<ItemStack> {
 
     @Override
     public void render(GuiGraphicsExtractor guiGraphics, ItemStack itemStack, int posX, int posY, IIngredientRenderContext context) {
-        itemStackRenderer.render(guiGraphics, itemStack,posX,posY,context);
+        itemStackRenderer.render(guiGraphics, itemStack, posX, posY, context);
     }
 
+    @SuppressWarnings("removal")
     @Override
     public void render(GuiGraphicsExtractor guiGraphics, ItemStack itemStack) {
-        itemStackRenderer.render(guiGraphics, itemStack,0,0,IIngredientRenderContext.INGREDIENT);
+        render(guiGraphics, itemStack, 0, 0, IIngredientRenderContext.INGREDIENT);
     }
 
     @Override
     public List<Component> getTooltip(ItemStack itemStack, Item.TooltipContext tooltipContext, @Nullable Player player, TooltipFlag tooltipFlag) {
         JeiOrganTooltipContext.prepare(display, organIndex, itemStack);
-        List<Component> tooltip = itemStackRenderer.getTooltip(itemStack, tooltipContext,player,tooltipFlag);
-        JeiOrganTooltipContext.clear();
-        return tooltip;
+        try {
+            return itemStackRenderer.getTooltip(itemStack, tooltipContext, player, tooltipFlag);
+        } finally {
+            JeiOrganTooltipContext.clear();
+        }
     }
 
+    @SuppressWarnings("removal")
     @Override
     public List<Component> getTooltip(ItemStack itemStack, TooltipFlag tooltipFlag) {
         JeiOrganTooltipContext.prepare(display, organIndex, itemStack);
-        List<Component> tooltip = itemStackRenderer.getTooltip(itemStack, tooltipFlag);
-        JeiOrganTooltipContext.clear();
-        return tooltip;
+        try {
+            return itemStackRenderer.getTooltip(itemStack, tooltipFlag);
+        } finally {
+            JeiOrganTooltipContext.clear();
+        }
     }
 
     @Override

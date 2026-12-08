@@ -81,14 +81,14 @@ public class ChestCavityJeiPlugin implements IModPlugin {
         Map<ChestCavityType, List<EntityType<?>>> typeToEntities = new HashMap<>();
 
         for (Map.Entry<EntityType<? extends LivingEntity>, ChestCavityType> entry :
-            ChestCavityTypeManager.ENTITY_CHEST_CAVITY_TYPE_MAP.entrySet()) {
+            ChestCavityTypeManager.getEntityAssignments().entrySet()) {
             typeToEntities.computeIfAbsent(entry.getValue(), k -> new ArrayList<>()).add(entry.getKey());
         }
 
         // 为每个注册的胸腔类型创建 Display
         List<ChestCavityTypeDisplay> displays = new ArrayList<>();
         for (Map.Entry<Identifier, ChestCavityType> entry :
-            ChestCavityTypeManager.CHEST_CAVITY_TYPE_REGISTRY.entrySet()) {
+            ChestCavityTypeManager.getRegisteredTypes().entrySet()) {
             Identifier typeId = entry.getKey();
             ChestCavityType type = entry.getValue();
             List<EntityType<?>> entities = typeToEntities.getOrDefault(type, List.of());
@@ -101,13 +101,13 @@ public class ChestCavityJeiPlugin implements IModPlugin {
 
     private static void registerOrganAttributeRecipes(IRecipeRegistration registration) {
         Map<Holder<Attribute>, Set<Item>> organsByAttribute = new HashMap<>();
-        OrganManager.getRegistry().forEach((item, organ) -> {
+        OrganManager.getRegisteredOrgans().forEach((item, organ) -> {
             ItemStack stack = item.getDefaultInstance();
             for (Holder<Attribute> attribute : organ.getAttributeModifiers(ChestCavityUtil.createContext(null, 0, stack)).keySet()) {
                 organsByAttribute.computeIfAbsent(attribute, key -> new HashSet<>()).add(item);
             }
         });
-        for (ChestCavityType type : ChestCavityTypeManager.CHEST_CAVITY_TYPE_REGISTRY.values()) {
+        for (ChestCavityType type : ChestCavityTypeManager.getRegisteredTypes().values()) {
             type.getAllAttributeBonuses().forEach((item, bonuses) -> {
                 for (AttributeBonus bonus : bonuses) {
                     organsByAttribute.computeIfAbsent(bonus.attribute(), key -> new HashSet<>()).add(item);

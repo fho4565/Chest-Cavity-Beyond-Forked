@@ -22,7 +22,7 @@ public class OrganRegisterCompletedEvent extends Event implements IModBusEvent {
      * @param organ 器官
      */
     public void replaceOrgan(Item item, Organ organ) {
-        OrganManager.getRegistry().put(item, organ);
+        OrganManager.registerOrgan(item, organ);
     }
 
     /**
@@ -31,7 +31,7 @@ public class OrganRegisterCompletedEvent extends Event implements IModBusEvent {
      * @param item 物品
      */
     public void removeOrgan(Item item) {
-        OrganManager.getRegistry().remove(item);
+        OrganManager.removeOrgan(item);
     }
 
     /**
@@ -39,7 +39,7 @@ public class OrganRegisterCompletedEvent extends Event implements IModBusEvent {
      *
      * @return 器官注册表
      */
-    public Map<Item, Organ> getOrganRegistry() {
-        return OrganManager.getRegistry();
+    public Map<Item, Organ> getRegisteredOrgans() {
+        return OrganManager.getRegisteredOrgans();
     }
 }

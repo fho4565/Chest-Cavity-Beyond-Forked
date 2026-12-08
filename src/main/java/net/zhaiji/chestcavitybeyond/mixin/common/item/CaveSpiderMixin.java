@@ -23,9 +23,9 @@ public abstract class CaveSpiderMixin extends Spider {
      * 更改了机制，所有难度统一会施加效果
      */
     @Inject(
-            method = "doHurtTarget",
-            at = @At("HEAD"),
-            cancellable = true
+        method = "doHurtTarget(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;)Z",
+        at = @At("HEAD"),
+        cancellable = true
     )
     public void chestCavityBeyond$doHurtTarget(ServerLevel level, Entity entity, CallbackInfoReturnable<Boolean> cir) {
         cir.setReturnValue(super.doHurtTarget(level, entity));

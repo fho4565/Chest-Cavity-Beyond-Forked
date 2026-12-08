@@ -17,7 +17,7 @@ public abstract class ParrotMixin extends ShoulderRidingEntity {
 
     // 补充非方块播放源的判定，避免鹦鹉立刻停止跳舞。
     @ModifyExpressionValue(
-        method = "aiStep",
+        method = "aiStep()V",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/level/block/state/BlockState;is(Ljava/lang/Object;)Z"
@@ -29,7 +29,7 @@ public abstract class ParrotMixin extends ShoulderRidingEntity {
 
     // 复用宿主实时位置判定，避免鹦鹉使用失效的唱片机方块位置。
     @ModifyExpressionValue(
-        method = "aiStep",
+        method = "aiStep()V",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/core/BlockPos;closerToCenterThan(Lnet/minecraft/core/Position;D)Z"

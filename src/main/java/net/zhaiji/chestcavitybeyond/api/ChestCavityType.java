@@ -21,7 +21,6 @@ import net.zhaiji.chestcavitybeyond.util.OrganAttributeUtil;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -118,8 +117,8 @@ public class ChestCavityType {
         return this;
     }
 
-    public NonNullList<Item> getOrgans() {
-        return organs;
+    public List<Item> getOrgans() {
+        return List.copyOf(organs);
     }
 
     /**
@@ -305,7 +304,7 @@ public class ChestCavityType {
      * @return 属性加成列表，如果没有则返回空列表
      */
     public List<AttributeBonus> getAttributeBonuses(Item item) {
-        return attributeBonuses.getOrDefault(item, List.of());
+        return List.copyOf(attributeBonuses.getOrDefault(item, List.of()));
     }
 
     /**
@@ -314,7 +313,9 @@ public class ChestCavityType {
      * @return 不可修改的器官→属性加成列表映射
      */
     public Map<Item, List<AttributeBonus>> getAllAttributeBonuses() {
-        return Collections.unmodifiableMap(attributeBonuses);
+        Map<Item, List<AttributeBonus>> snapshot = new HashMap<>();
+        attributeBonuses.forEach((item, bonuses) -> snapshot.put(item, List.copyOf(bonuses)));
+        return Map.copyOf(snapshot);
     }
 
     /**
@@ -394,7 +395,7 @@ public class ChestCavityType {
      * @return 默认属性加成列表
      */
     public List<AttributeBonus> getTypeDefaultBonuses() {
-        return Collections.unmodifiableList(typeDefaultBonuses);
+        return List.copyOf(typeDefaultBonuses);
     }
 
     /**
@@ -436,8 +437,10 @@ public class ChestCavityType {
         for (Holder<Attribute> attribute : modifierMultimap.keySet()) {
             calculateValue(entityType, attribute, modifierMultimap.get(attribute), attributeMap, modifierMap);
         }
-        defaultAttributes.put(entityType, attributeMap);
-        defaultModifiers.put(entityType, modifierMap);
+        Map<Holder<Attribute>, List<AttributeModifier>> immutableModifiers = new HashMap<>();
+        modifierMap.forEach((attribute, modifiers) -> immutableModifiers.put(attribute, List.copyOf(modifiers)));
+        defaultAttributes.put(entityType, Map.copyOf(attributeMap));
+        defaultModifiers.put(entityType, Map.copyOf(immutableModifiers));
         return this;
     }
 

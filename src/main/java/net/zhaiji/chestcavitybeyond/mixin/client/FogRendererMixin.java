@@ -14,8 +14,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(FogRenderer.class)
 public abstract class FogRendererMixin {
-    @Inject(method = "setupFog", at = @At("RETURN"))
-    private void chestCavityBeyond$clearLavaFog(Camera camera, int renderDistance, DeltaTracker delta,
+    @Inject(
+        method = "setupFog(Lnet/minecraft/client/Camera;ILnet/minecraft/client/DeltaTracker;FLnet/minecraft/client/multiplayer/ClientLevel;)Lnet/minecraft/client/renderer/fog/FogData;",
+        at = @At("RETURN")
+    )
+    public void chestCavityBeyond$setupFog(Camera camera, int renderDistance, DeltaTracker delta,
                                               float darkenWorld, ClientLevel level, CallbackInfoReturnable<FogData> cir) {
         if (camera.getFluidInCamera() == FogType.LAVA && MixinUtil.shouldClearLavaFog(camera.entity())) {
             FogData fog = cir.getReturnValue();

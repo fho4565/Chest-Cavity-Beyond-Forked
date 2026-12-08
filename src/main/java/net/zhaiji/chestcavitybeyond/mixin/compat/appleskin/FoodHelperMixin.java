@@ -15,7 +15,7 @@ import squeek.appleskin.helpers.FoodHelper;
  */
 @Pseudo
 @Mixin(FoodHelper.class)
-public class FoodHelperMixin {
+public abstract class FoodHelperMixin {
     @Inject(
         method = "getEstimatedHealthIncrement(Lnet/minecraft/world/entity/player/Player;Lsqueek/appleskin/helpers/ConsumableFood;)F",
         at = @At("HEAD"),

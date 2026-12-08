@@ -23,12 +23,12 @@ public abstract class WitherBossMixin extends Monster {
      * 胸腔内的下界之星被取走时，凋零不会再掉落下界之星
      */
     @Inject(
-            method = "dropCustomDeathLoot",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/boss/wither/WitherBoss;spawnAtLocation(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/world/entity/item/ItemEntity;"
-            ),
-            cancellable = true
+        method = "dropCustomDeathLoot(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;Z)V",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/boss/wither/WitherBoss;spawnAtLocation(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/level/ItemLike;)Lnet/minecraft/world/entity/item/ItemEntity;"
+        ),
+        cancellable = true
     )
     public void chestCavityBeyond$dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit, CallbackInfo ci) {
         if (!ChestCavityUtil.getData(this).hasOrgan(Items.NETHER_STAR)) {

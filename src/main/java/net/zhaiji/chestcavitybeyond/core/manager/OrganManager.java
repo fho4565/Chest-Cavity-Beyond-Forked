@@ -3,18 +3,27 @@ package net.zhaiji.chestcavitybeyond.core.manager;
 import net.minecraft.world.item.Item;
 import net.zhaiji.chestcavitybeyond.api.capability.Organ;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
 public class OrganManager {
-    public static final Map<Item, Organ> ORGAN_REGISTRY = new HashMap<>();
+    private static final Map<Item, Organ> ORGAN_REGISTRY = new HashMap<>();
 
-    /**
-     * 获取器官注册表
-     *
-     * @return 器官注册表
-     */
-    public static Map<Item, Organ> getRegistry() {
-        return ORGAN_REGISTRY;
+    public static Map<Item, Organ> getRegisteredOrgans() {
+        return Collections.unmodifiableMap(new HashMap<>(ORGAN_REGISTRY));
+    }
+
+    public static Organ getOrgan(Item item) {
+        return ORGAN_REGISTRY.get(item);
+    }
+
+    public static void registerOrgan(Item item, Organ organ) {
+        ORGAN_REGISTRY.put(Objects.requireNonNull(item, "item"), Objects.requireNonNull(organ, "organ"));
+    }
+
+    public static boolean removeOrgan(Item item) {
+        return ORGAN_REGISTRY.remove(item) != null;
     }
 }

@@ -24,7 +24,7 @@ public interface ILivingEntityExtensionMixin {
         at = @At("HEAD"),
         cancellable = true
     )
-    private void chestCavityBeyond$jumpInFluid(FluidType type, CallbackInfo ci) {
+    public default void chestCavityBeyond$jumpInFluid(FluidType type, CallbackInfo ci) {
         if (MixinUtil.applyLavaJumpImpulse(self(), type)) {
             ci.cancel();
         }
@@ -38,7 +38,7 @@ public interface ILivingEntityExtensionMixin {
         at = @At("HEAD"),
         cancellable = true
     )
-    private void chestCavityBeyond$sinkInFluid(FluidType type, CallbackInfo ci) {
+    public default void chestCavityBeyond$sinkInFluid(FluidType type, CallbackInfo ci) {
         if (MixinUtil.applyLavaSinkImpulse(self(), type)) {
             ci.cancel();
         }
@@ -52,7 +52,7 @@ public interface ILivingEntityExtensionMixin {
         at = @At("RETURN"),
         cancellable = true
     )
-    private void chestCavityBeyond$canSwimInFluidType(FluidType type, CallbackInfoReturnable<Boolean> cir) {
+    public default void chestCavityBeyond$canSwimInFluidType(FluidType type, CallbackInfoReturnable<Boolean> cir) {
         if (MixinUtil.canSwimInLava(self(), type, cir.getReturnValue())) {
             cir.setReturnValue(true);
         }

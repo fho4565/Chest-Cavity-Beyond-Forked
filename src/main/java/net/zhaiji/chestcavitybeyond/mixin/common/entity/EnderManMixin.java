@@ -26,9 +26,9 @@ public abstract class EnderManMixin extends Monster {
      * 随机传送距离应该受末影属性影响
      */
     @Inject(
-            method = "teleport()Z",
-            at = @At("HEAD"),
-            cancellable = true
+        method = "teleport()Z",
+        at = @At("HEAD"),
+        cancellable = true
     )
     public void chestCavityBeyond$teleport(CallbackInfoReturnable<Boolean> cir) {
         cir.setReturnValue(TeleportUtil.randomTeleport(this, getAttributeValue(InitAttribute.ENDER)));
@@ -38,11 +38,11 @@ public abstract class EnderManMixin extends Monster {
      * 改变传送条件，检测是否能够传送
      */
     @ModifyExpressionValue(
-            method = "customServerAiStep",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/server/level/ServerLevel;isBrightOutside()Z"
-            )
+        method = "customServerAiStep(Lnet/minecraft/server/level/ServerLevel;)V",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/server/level/ServerLevel;isBrightOutside()Z"
+        )
     )
     public boolean chestCavityBeyond$customServerAiStep(boolean original) {
         return original && getAttributeValue(InitAttribute.ENDER) > 0;
@@ -52,11 +52,11 @@ public abstract class EnderManMixin extends Monster {
      * 换回父类逻辑，传送处理交给事件{@link CommonEventHandler#handlerLivingIncomingDamageEvent}
      */
     @Inject(
-            method = "hurtServer",
-            at = @At("HEAD"),
-            cancellable = true
+        method = "hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z",
+        at = @At("HEAD"),
+        cancellable = true
     )
-    public void chestCavityBeyond$hurt(net.minecraft.server.level.ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+    public void chestCavityBeyond$hurtServer(net.minecraft.server.level.ServerLevel level, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
         cir.setReturnValue(super.hurtServer(level, source, amount));
     }
 
@@ -67,11 +67,11 @@ public abstract class EnderManMixin extends Monster {
         private EnderMan enderman;
 
         @ModifyExpressionValue(
-                method = "tick",
-                at = @At(
-                        value = "INVOKE",
-                        target = "Lnet/minecraft/world/entity/monster/EnderMan;isPassenger()Z"
-                )
+            method = "tick()V",
+            at = @At(
+                value = "INVOKE",
+                target = "Lnet/minecraft/world/entity/monster/EnderMan;isPassenger()Z"
+            )
         )
         public boolean chestCavityBeyond$tick(boolean original) {
             return original && enderman.getAttributeValue(InitAttribute.ENDER) > 0;

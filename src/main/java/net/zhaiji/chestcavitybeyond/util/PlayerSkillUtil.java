@@ -187,11 +187,15 @@ public class PlayerSkillUtil {
      * 守卫者之眼——沿视线射线检测目标后发射激光
      */
     public static boolean guardianLaser(ChestCavitySlotContext context) {
+        return useGuardianLaser(context, false);
+    }
+
+    private static boolean useGuardianLaser(ChestCavitySlotContext context, boolean elder) {
         LivingEntity entity = context.entity();
         Entity target = OrganSkillUtil.findLineOfSightTarget(
             entity, ChestCavityBeyondServerConfig.GUARDIAN_LASER_DISTANCE.get());
         if (target instanceof LivingEntity livingTarget) {
-            return OrganSkillUtil.guardianLaser(entity, livingTarget, false);
+            return OrganSkillUtil.guardianLaser(entity, livingTarget, elder);
         }
         return false;
     }
@@ -200,13 +204,7 @@ public class PlayerSkillUtil {
      * 远古守卫者之眼——沿视线射线检测目标后发射远古激光
      */
     public static boolean elderGuardianLaser(ChestCavitySlotContext context) {
-        LivingEntity entity = context.entity();
-        Entity target = OrganSkillUtil.findLineOfSightTarget(
-            entity, ChestCavityBeyondServerConfig.GUARDIAN_LASER_DISTANCE.get());
-        if (target instanceof LivingEntity livingTarget) {
-            return OrganSkillUtil.guardianLaser(entity, livingTarget, true);
-        }
-        return false;
+        return useGuardianLaser(context, true);
     }
 
     /**

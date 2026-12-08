@@ -10,6 +10,7 @@ import net.minecraft.world.food.FoodData;
 import net.minecraft.world.level.Level;
 import net.zhaiji.chestcavitybeyond.core.mixinapi.IFoodData;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -25,22 +26,27 @@ public abstract class PlayerMixin extends LivingEntity {
     }
 
     @Inject(
-            method = "<init>",
-            at = @At("RETURN")
+        method = "<init>(Lnet/minecraft/world/level/Level;Lcom/mojang/authlib/GameProfile;)V",
+        at = @At("RETURN")
     )
     public void chestCavityBeyond$init(Level level, GameProfile gameProfile, CallbackInfo ci) {
-        ((IFoodData) foodData).setPlayer((Player) (Object) this);
+        ((IFoodData) foodData).setPlayer(chestCavityBeyond$self());
     }
 
     @ModifyExpressionValue(
-            method = "getDesiredPose",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/player/Player;isShiftKeyDown()Z"
-            )
+        method = "getDesiredPose()Lnet/minecraft/world/entity/Pose;",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/player/Player;isShiftKeyDown()Z"
+        )
     )
-    public boolean chestCavityBeyond$updatePlayerPose(boolean original) {
+    public boolean chestCavityBeyond$getDesiredPose(boolean original) {
         // 如果重力小于等于0，且不在地面，不会蹲下
         return original && !(getBlockStateOn().isAir() && getAttributeValue(Attributes.GRAVITY) <= 0);
+    }
+
+    @Unique
+    private Player chestCavityBeyond$self() {
+        return (Player) (Object) this;
     }
 }

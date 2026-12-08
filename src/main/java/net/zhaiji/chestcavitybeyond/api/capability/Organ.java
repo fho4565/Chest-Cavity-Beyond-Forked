@@ -103,7 +103,7 @@ public class Organ {
     private final GoalSkillMetadata goalSkillMetadata;
 
     private Organ(AbstractBuilder<?> builder) {
-        this.attributeEntries = builder.attributeEntries;
+        this.attributeEntries = List.copyOf(builder.attributeEntries);
         this.organModifierConsumer = builder.organModifierConsumer;
         this.tooltipConsumer = builder.tooltipConsumer;
         this.organTickConsumer = builder.organTickConsumer;
@@ -194,7 +194,7 @@ public class Organ {
      */
     public static WrapperBuilder wrap(Item item) {
         Objects.requireNonNull(item, "item");
-        Organ organ = OrganManager.getRegistry().get(item);
+        Organ organ = OrganManager.getOrgan(item);
         if (organ == null) {
             throw new IllegalArgumentException("Cannot wrap unregistered organ item: " + item);
         }
@@ -585,7 +585,7 @@ public class Organ {
          */
         public Item build() {
             Item item = resolveItem();
-            OrganManager.getRegistry().put(item, new Organ(this));
+            OrganManager.registerOrgan(item, new Organ(this));
             return item;
         }
     }

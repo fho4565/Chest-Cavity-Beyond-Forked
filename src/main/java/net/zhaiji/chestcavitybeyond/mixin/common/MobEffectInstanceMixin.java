@@ -48,9 +48,14 @@ public abstract class MobEffectInstanceMixin implements IMobEffectInstance {
 
     @Unique
     private void chestCavityBeyond$syncEffect(@Nullable LivingEntity entity) {
-        MobEffectInstance mobEffectInstance = (MobEffectInstance) (Object) this;
+        MobEffectInstance mobEffectInstance = chestCavityBeyond$self();
         if (entity != null && entity.getEffect(getEffect()) == mobEffectInstance) {
             ((ILivingEntity) entity).chestCavityBeyond$onEffectUpdated(mobEffectInstance, true, null);
         }
+    }
+
+    @Unique
+    private MobEffectInstance chestCavityBeyond$self() {
+        return (MobEffectInstance) (Object) this;
     }
 }

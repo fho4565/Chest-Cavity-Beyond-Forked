@@ -6,6 +6,7 @@ import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.level.Level;
 import net.zhaiji.chestcavitybeyond.util.MixinUtil;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -20,13 +21,18 @@ public abstract class EndCrystalMixin extends Entity {
      * 应用结晶效果
      */
     @Inject(
-            method = "tick",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/boss/enderdragon/EndCrystal;blockPosition()Lnet/minecraft/core/BlockPos;"
-            )
+        method = "tick()V",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/boss/enderdragon/EndCrystal;blockPosition()Lnet/minecraft/core/BlockPos;"
+        )
     )
     public void chestCavityBeyond$tick(CallbackInfo ci) {
-        MixinUtil.applyCrystalHealing((EndCrystal) (Object) this, tickCount);
+        MixinUtil.applyCrystalHealing(chestCavityBeyond$self(), tickCount);
+    }
+
+    @Unique
+    private EndCrystal chestCavityBeyond$self() {
+        return (EndCrystal) (Object) this;
     }
 }

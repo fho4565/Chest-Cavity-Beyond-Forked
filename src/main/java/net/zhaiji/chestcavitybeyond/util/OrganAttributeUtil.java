@@ -126,6 +126,33 @@ public class OrganAttributeUtil {
     }
 
     /**
+     * 重建胸腔类型和器官提供的全部属性修饰符。
+     */
+    public static void initializeChestCavityAttributes(ChestCavityData data) {
+        LivingEntity entity = data.getOwner();
+        ChestCavityType type = data.getType();
+        for (AttributeBonus bonus : type.getTypeDefaultBonuses()) {
+            updateAttributeModifier(entity, bonus.attribute(), bonus.create(ChestCavityBeyond.of("type_default")));
+        }
+
+        for (int slotIndex = 0; slotIndex < data.getSlots(); slotIndex++) {
+            ItemStack stack = data.getStackInSlot(slotIndex);
+            if (stack.isEmpty()) {
+                continue;
+            }
+
+            updateOrganAttributeModifier(data, slotIndex, ItemStack.EMPTY, stack);
+            for (AttributeBonus bonus : type.getAttributeBonuses(stack.getItem())) {
+                updateAttributeModifier(entity, bonus.attribute(), bonus.create(ChestCavityUtil.getSlotId(slotIndex)));
+            }
+        }
+
+        refreshAllDynamicAttributes(data);
+        updateDefaultModifier(data);
+        updateScale(data);
+    }
+
+    /**
      * 更新器官属性
      *
      * @param context 胸腔槽位上下文

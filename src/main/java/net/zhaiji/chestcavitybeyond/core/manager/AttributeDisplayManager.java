@@ -666,6 +666,6 @@ public class AttributeDisplayManager {
      * @return 按 priority 排序的属性显示信息列表
      */
     public static List<AttributeDisplay> getDisplays() {
-        return DISPLAYS;
+        return List.copyOf(DISPLAYS);
     }
 }

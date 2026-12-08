@@ -23,11 +23,11 @@ public abstract class IronGolemMixin extends AbstractGolem {
      * 根据{@link InitAttribute#IRON_REPAIR}属性，判断是否可以回复生命值
      */
     @ModifyExpressionValue(
-            method = "mobInteract",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/item/ItemStack;is(Ljava/lang/Object;)Z"
-            )
+        method = "mobInteract(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/item/ItemStack;is(Ljava/lang/Object;)Z"
+        )
     )
     public boolean chestCavityBeyond$mobInteract(boolean original) {
         return original && getAttributeValue(InitAttribute.IRON_REPAIR) > 0;
@@ -37,13 +37,13 @@ public abstract class IronGolemMixin extends AbstractGolem {
      * 根据{@link InitAttribute#IRON_REPAIR}属性，修改回复生命值
      */
     @Redirect(
-            method = "mobInteract",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/animal/golem/IronGolem;heal(F)V"
-            )
+        method = "mobInteract(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/animal/golem/IronGolem;heal(F)V"
+        )
     )
-    public void chestCavityBeyond$modifyHeal(IronGolem instance, float v) {
+    public void chestCavityBeyond$mobInteract$heal(IronGolem instance, float v) {
         instance.heal((float) (2.5 * instance.getAttributeValue(InitAttribute.IRON_REPAIR)));
     }
 
@@ -52,11 +52,11 @@ public abstract class IronGolemMixin extends AbstractGolem {
      * 此方法的实现转到{@link LivingEntityMixin#chestCavityBeyond$hurt}
      */
     @WrapWithCondition(
-            method = "doHurtTarget",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/Entity;setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V"
-            )
+        method = "doHurtTarget(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;)Z",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/Entity;setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V"
+        )
     )
     public boolean chestCavityBeyond$doHurtTarget(Entity instance, Vec3 deltaMovement) {
         return false;

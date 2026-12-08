@@ -87,14 +87,7 @@ public class OrganSkillUtil {
      * @param cooldown 冷却时间
      */
     public static void addCooldown(LivingEntity entity, Item item, int cooldown) {
-        if (entity instanceof Player player) {
-            if (!player.isCreative()) {
-                player.getCooldowns().addCooldown(item.getDefaultInstance(), cooldown);
-            }
-        } else {
-            ChestCavityData data = ChestCavityUtil.getData(entity);
-            data.getItemCooldowns().addCooldown(item.getDefaultInstance(), cooldown);
-        }
+        addCooldown(entity, item.getDefaultInstance(), cooldown);
     }
 
     /**
@@ -120,11 +113,7 @@ public class OrganSkillUtil {
      * @return 是否在冷却
      */
     public static boolean hasCooldown(LivingEntity entity, Item item) {
-        if (entity instanceof Player player) {
-            return !player.isCreative() && player.getCooldowns().isOnCooldown(item.getDefaultInstance());
-        }
-        ChestCavityData data = ChestCavityUtil.getData(entity);
-        return data.getItemCooldowns().isOnCooldown(item.getDefaultInstance());
+        return hasCooldown(entity, item.getDefaultInstance());
     }
 
     /**

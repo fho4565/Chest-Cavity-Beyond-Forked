@@ -61,7 +61,7 @@ public abstract class FoodDataMixin implements IFoodData {
         cancellable = true
     )
     public void chestCavityBeyond$eat(FoodProperties foodProperties, CallbackInfo ci) {
-        MixinUtil.eat((FoodData) (Object) this, foodProperties);
+        MixinUtil.eat(chestCavityBeyond$self(), foodProperties);
         ci.cancel();
     }
 
@@ -81,10 +81,10 @@ public abstract class FoodDataMixin implements IFoodData {
      * 根据{@link InitAttribute#METABOLISM}属性，修改饱和回血阈值
      */
     @ModifyConstant(
-        method = "tick",
+        method = "tick(Lnet/minecraft/server/level/ServerPlayer;)V",
         constant = @Constant(intValue = 10)
     )
-    public int chestCavityBeyond$modifySaturationRegenerationThreshold(int original) {
+    public int chestCavityBeyond$tick$modifySaturationRegenerationThreshold(int original) {
         return MixinUtil.modifyMetabolismThreshold(original, getChestCavityData());
     }
 
@@ -98,10 +98,13 @@ public abstract class FoodDataMixin implements IFoodData {
      * 根据{@link InitAttribute#METABOLISM}属性，修改普通回血阈值
      */
     @ModifyConstant(
-        method = "tick",
-        constant = @Constant(intValue = 80, ordinal = 0)
+        method = "tick(Lnet/minecraft/server/level/ServerPlayer;)V",
+        constant = @Constant(
+            intValue = 80,
+            ordinal = 0
+        )
     )
-    public int chestCavityBeyond$modifyFoodRegenerationThreshold(int original) {
+    public int chestCavityBeyond$tick$modifyFoodRegenerationThreshold(int original) {
         return MixinUtil.modifyMetabolismThreshold(original, getChestCavityData());
     }
 
@@ -115,10 +118,13 @@ public abstract class FoodDataMixin implements IFoodData {
      * 根据{@link InitAttribute#METABOLISM}属性，修改饥饿伤害阈值
      */
     @ModifyConstant(
-        method = "tick",
-        constant = @Constant(intValue = 80, ordinal = 1)
+        method = "tick(Lnet/minecraft/server/level/ServerPlayer;)V",
+        constant = @Constant(
+            intValue = 80,
+            ordinal = 1
+        )
     )
-    public int chestCavityBeyond$modifyStarvationThreshold(int original) {
+    public int chestCavityBeyond$tick$modifyStarvationThreshold(int original) {
         return MixinUtil.modifyMetabolismThreshold(original, getChestCavityData());
     }
 
@@ -126,7 +132,7 @@ public abstract class FoodDataMixin implements IFoodData {
      * 饱和回血阈值到1后，将可安全支付的溢出倍率转为单次回血量
      */
     @ModifyArg(
-        method = "tick",
+        method = "tick(Lnet/minecraft/server/level/ServerPlayer;)V",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/server/level/ServerPlayer;heal(F)V",
@@ -134,7 +140,7 @@ public abstract class FoodDataMixin implements IFoodData {
         ),
         index = 0
     )
-    public float chestCavityBeyond$modifySaturationRegenerationAmount(float amount) {
+    public float chestCavityBeyond$tick$heal(float amount) {
         return MixinUtil.modifyMetabolismRegenerationAmount(
             amount,
             foodLevel,
@@ -150,7 +156,7 @@ public abstract class FoodDataMixin implements IFoodData {
      * 饱和回血阈值到1后，同步提高本次饥饿消耗
      */
     @ModifyArg(
-        method = "tick",
+        method = "tick(Lnet/minecraft/server/level/ServerPlayer;)V",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/food/FoodData;addExhaustion(F)V",
@@ -158,7 +164,7 @@ public abstract class FoodDataMixin implements IFoodData {
         ),
         index = 0
     )
-    public float chestCavityBeyond$modifySaturationRegenerationExhaustion(float exhaustion) {
+    public float chestCavityBeyond$tick$addExhaustion(float exhaustion) {
         return MixinUtil.modifyMetabolismRegenerationExhaustion(
             exhaustion,
             foodLevel,
@@ -173,7 +179,7 @@ public abstract class FoodDataMixin implements IFoodData {
      * 普通回血阈值到1后，将可安全支付的溢出倍率转为单次回血量
      */
     @ModifyArg(
-        method = "tick",
+        method = "tick(Lnet/minecraft/server/level/ServerPlayer;)V",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/server/level/ServerPlayer;heal(F)V",
@@ -181,7 +187,7 @@ public abstract class FoodDataMixin implements IFoodData {
         ),
         index = 0
     )
-    public float chestCavityBeyond$modifyFoodRegenerationAmount(float amount) {
+    public float chestCavityBeyond$tick$heal$modifyFoodRegenerationAmount(float amount) {
         return MixinUtil.modifyMetabolismRegenerationAmount(
             amount,
             foodLevel,
@@ -197,7 +203,7 @@ public abstract class FoodDataMixin implements IFoodData {
      * 普通回血阈值到1后，同步提高本次饥饿消耗
      */
     @ModifyArg(
-        method = "tick",
+        method = "tick(Lnet/minecraft/server/level/ServerPlayer;)V",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/food/FoodData;addExhaustion(F)V",
@@ -205,7 +211,7 @@ public abstract class FoodDataMixin implements IFoodData {
         ),
         index = 0
     )
-    public float chestCavityBeyond$modifyFoodRegenerationExhaustion(float exhaustion) {
+    public float chestCavityBeyond$tick$addExhaustion$modifyFoodRegenerationExhaustion(float exhaustion) {
         return MixinUtil.modifyMetabolismRegenerationExhaustion(
             exhaustion,
             foodLevel,
@@ -220,14 +226,14 @@ public abstract class FoodDataMixin implements IFoodData {
      * 饥饿伤害阈值到1后，将溢出的新陈代谢倍率转为单次伤害量
      */
     @ModifyArg(
-        method = "tick",
+        method = "tick(Lnet/minecraft/server/level/ServerPlayer;)V",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/server/level/ServerPlayer;hurtServer(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/damagesource/DamageSource;F)Z"
         ),
         index = 2
     )
-    public float chestCavityBeyond$modifyStarvationDamageAmount(float amount) {
+    public float chestCavityBeyond$tick$hurtServer(float amount) {
         return MixinUtil.modifyMetabolismOverflowAmount(amount, getChestCavityData(), 80);
     }
 
@@ -235,14 +241,14 @@ public abstract class FoodDataMixin implements IFoodData {
      * 饱和回血前检查本次回血消耗是否会让饥饿值突破18下限
      */
     @WrapWithCondition(
-        method = "tick",
+        method = "tick(Lnet/minecraft/server/level/ServerPlayer;)V",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/server/level/ServerPlayer;heal(F)V",
             ordinal = 0
         )
     )
-    public boolean chestCavityBeyond$shouldSaturationRegenerate(ServerPlayer instance, float amount) {
+    public boolean chestCavityBeyond$tick$heal$shouldSaturationRegenerate(ServerPlayer instance, float amount) {
         return MixinUtil.canApplyMetabolismRegeneration(
             foodLevel,
             saturationLevel,
@@ -257,14 +263,14 @@ public abstract class FoodDataMixin implements IFoodData {
      * 饱和回血前检查本次饥饿消耗是否会让饥饿值突破18下限
      */
     @WrapWithCondition(
-        method = "tick",
+        method = "tick(Lnet/minecraft/server/level/ServerPlayer;)V",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/food/FoodData;addExhaustion(F)V",
             ordinal = 0
         )
     )
-    public boolean chestCavityBeyond$shouldSaturationRegenerationAddExhaustion(FoodData instance, float exhaustion) {
+    public boolean chestCavityBeyond$tick$addExhaustion$shouldSaturationRegenerationAddExhaustion(FoodData instance, float exhaustion) {
         return MixinUtil.canApplyMetabolismRegeneration(
             foodLevel,
             saturationLevel,
@@ -279,14 +285,14 @@ public abstract class FoodDataMixin implements IFoodData {
      * 普通回血前检查本次回血消耗是否会让饥饿值突破18下限
      */
     @WrapWithCondition(
-        method = "tick",
+        method = "tick(Lnet/minecraft/server/level/ServerPlayer;)V",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/server/level/ServerPlayer;heal(F)V",
             ordinal = 1
         )
     )
-    public boolean chestCavityBeyond$shouldFoodRegenerate(ServerPlayer instance, float amount) {
+    public boolean chestCavityBeyond$tick$heal$shouldFoodRegenerate(ServerPlayer instance, float amount) {
         return MixinUtil.canApplyMetabolismRegeneration(
             foodLevel,
             saturationLevel,
@@ -301,14 +307,14 @@ public abstract class FoodDataMixin implements IFoodData {
      * 普通回血前检查本次饥饿消耗是否会让饥饿值突破18下限
      */
     @WrapWithCondition(
-        method = "tick",
+        method = "tick(Lnet/minecraft/server/level/ServerPlayer;)V",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/food/FoodData;addExhaustion(F)V",
             ordinal = 1
         )
     )
-    public boolean chestCavityBeyond$shouldFoodRegenerationAddExhaustion(FoodData instance, float exhaustion) {
+    public boolean chestCavityBeyond$tick$addExhaustion$shouldFoodRegenerationAddExhaustion(FoodData instance, float exhaustion) {
         return MixinUtil.canApplyMetabolismRegeneration(
             foodLevel,
             saturationLevel,
@@ -323,15 +329,20 @@ public abstract class FoodDataMixin implements IFoodData {
      * 修改向exhaustion添加的值
      */
     @ModifyVariable(
-        method = "addExhaustion",
+        method = "addExhaustion(F)V",
         at = @At("HEAD"),
         argsOnly = true
     )
-    public float chestCavityBeyond$modifyExhaustion(float value) {
+    public float chestCavityBeyond$addExhaustion(float value) {
         return MixinUtil.modifyExhaustion(value, getChestCavityData());
     }
     @Override
     public float chestCavityBeyond$getExhaustionLevel() {
         return exhaustionLevel;
+    }
+
+    @Unique
+    private FoodData chestCavityBeyond$self() {
+        return (FoodData) (Object) this;
     }
 }

@@ -17,17 +17,17 @@ public abstract class LargeFireballMixin extends Fireball {
     }
 
     @ModifyArgs(
-            method = "onHit",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/Level;explode(Lnet/minecraft/world/entity/Entity;DDDFZLnet/minecraft/world/level/Level$ExplosionInteraction;)V"
-            )
+        method = "onHit(Lnet/minecraft/world/phys/HitResult;)V",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/level/Level;explode(Lnet/minecraft/world/entity/Entity;DDDFZLnet/minecraft/world/level/Level$ExplosionInteraction;)V"
+        )
     )
-    public void chestCavityBeyond$onHit(Args args) {
+    public void chestCavityBeyond$onHit(Args arguments) {
         if (getOwner() instanceof Player) {
             // 玩家造成的爆炸不会生成火焰和炸掉方块
-            args.set(5, false);
-            args.set(6, Level.ExplosionInteraction.NONE);
+            arguments.set(5, false);
+            arguments.set(6, Level.ExplosionInteraction.NONE);
         }
     }
 }

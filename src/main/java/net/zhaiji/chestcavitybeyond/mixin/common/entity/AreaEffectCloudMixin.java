@@ -40,13 +40,13 @@ public abstract class AreaEffectCloudMixin extends Entity implements IAreaEffect
     }
 
     @Inject(
-            method = "serverTick",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Ljava/util/List;isEmpty()Z"
-            )
+        method = "serverTick(Lnet/minecraft/server/level/ServerLevel;)V",
+        at = @At(
+            value = "INVOKE",
+            target = "Ljava/util/List;isEmpty()Z"
+        )
     )
-    public void chestCavityBeyond$tick(CallbackInfo ci, @Local(ordinal = 1) LocalRef<List<LivingEntity>> list1) {
+    public void chestCavityBeyond$serverTick(CallbackInfo ci, @Local(ordinal = 1) LocalRef<List<LivingEntity>> list1) {
         // 当为龙息时，过滤所有者
         if (isDragonBreath()) {
             list1.set(level().getEntitiesOfClass(LivingEntity.class, getBoundingBox(), entity -> entity != getOwner()));

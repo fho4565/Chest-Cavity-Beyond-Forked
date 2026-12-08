@@ -4,8 +4,6 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.Holder;
 import net.minecraft.core.NonNullList;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -22,23 +20,14 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.attachment.IAttachmentHolder;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import net.neoforged.neoforge.client.network.ClientPacketDistributor;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
 import net.zhaiji.chestcavitybeyond.core.config.ChestCavityBeyondServerConfig;
-import net.zhaiji.chestcavitybeyond.api.AttributeBonus;
 import net.zhaiji.chestcavitybeyond.api.ChestCavitySize;
 import net.zhaiji.chestcavitybeyond.api.ChestCavityType;
 import net.zhaiji.chestcavitybeyond.api.task.IChestCavityTask;
-import net.zhaiji.chestcavitybeyond.api.task.ISerializableTask;
 import net.zhaiji.chestcavitybeyond.world.entity.goal.UseOrganSkillGoal;
 import net.zhaiji.chestcavitybeyond.core.manager.ChestCavityTypeManager;
 import net.zhaiji.chestcavitybeyond.core.manager.DamageSourceManager;
-import net.zhaiji.chestcavitybeyond.core.manager.TaskManager;
 import net.zhaiji.chestcavitybeyond.world.menu.ChestCavityMenu;
-import net.zhaiji.chestcavitybeyond.network.client.packet.SyncChestCavityFlagsPacket;
-import net.zhaiji.chestcavitybeyond.network.common.packet.SyncSelectedSlotPacket;
-import net.zhaiji.chestcavitybeyond.register.InitAttachmentType;
 import net.zhaiji.chestcavitybeyond.register.InitAttribute;
 import net.zhaiji.chestcavitybeyond.util.ChestCavityUtil;
 import net.zhaiji.chestcavitybeyond.util.MathUtil;
@@ -47,7 +36,6 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -56,7 +44,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 
 public class ChestCavityData extends ItemStacksResourceHandler {
-    private final List<IChestCavityTask> tasks = new ArrayList<>();
+    private final ChestCavityTaskController taskController = new ChestCavityTaskController(this);
 
     /**
      * 非玩家实体的物品冷却管理器
@@ -160,14 +148,14 @@ public class ChestCavityData extends ItemStacksResourceHandler {
 
     private void fillDefaultOrgans(boolean triggerAddedEvent) {
         stacks.clear();
-        NonNullList<Item> organs = type.getOrgans();
-        for (int i = 0; i < getSlots(); i++) {
-            stacks.set(i, organs.get(i).getDefaultInstance());
+        List<Item> organs = type.getOrgans();
+        for (int index = 0; index < getSlots(); index++) {
+            stacks.set(index, organs.get(index).getDefaultInstance());
             if (triggerAddedEvent) {
-                ChestCavityUtil.organAdded(this, i, stacks.get(i));
+                ChestCavityUtil.organAdded(this, index, stacks.get(index));
             }
         }
-        initAttributeModifier();
+        OrganAttributeUtil.initializeChestCavityAttributes(this);
         init = true;
     }
 
@@ -175,15 +163,15 @@ public class ChestCavityData extends ItemStacksResourceHandler {
      * 重置器官
      */
     public void reset() {
-        NonNullList<Item> organs = type.getOrgans();
-        for (int i = 0; i < getSlots(); i++) {
-            ItemStack oldStack = getStackInSlot(i);
-            ItemStack newStack = organs.get(i).getDefaultInstance();
-            stacks.set(i, newStack);
+        List<Item> organs = type.getOrgans();
+        for (int index = 0; index < getSlots(); index++) {
+            ItemStack oldStack = getStackInSlot(index);
+            ItemStack newStack = organs.get(index).getDefaultInstance();
+            stacks.set(index, newStack);
             // 此处不发增量包
-            ChestCavityUtil.changeOrgan(this, i, oldStack, newStack, false);
+            ChestCavityUtil.changeOrgan(this, index, oldStack, newStack, false);
         }
-        initAttributeModifier();
+        OrganAttributeUtil.initializeChestCavityAttributes(this);
         init = true;
         sync();
     }
@@ -215,18 +203,7 @@ public class ChestCavityData extends ItemStacksResourceHandler {
     public void setSelectedSlot(int selectedSlot, boolean sync) {
         this.selectedSlot = selectedSlot;
         if (sync) {
-            syncSelectedSlot();
-        }
-    }
-
-    /**
-     * 根据当前 side 双向同步当前选择的技能槽位
-     */
-    private void syncSelectedSlot() {
-        if (owner.level().isClientSide()) {
-            ClientPacketDistributor.sendToServer(new SyncSelectedSlotPacket(selectedSlot));
-        } else if (owner instanceof ServerPlayer serverPlayer) {
-            PacketDistributor.sendToPlayer(serverPlayer, new SyncSelectedSlotPacket(selectedSlot));
+            ChestCavityDataSynchronizer.syncSelectedSlot(this);
         }
     }
 
@@ -279,65 +256,36 @@ public class ChestCavityData extends ItemStacksResourceHandler {
 
     @Override
     public void serialize(ValueOutput output) {
-        output.putBoolean("init", init);
-        ValueOutput.ValueOutputList items = output.childrenList("items");
-        for (int slot = 0; slot < getSlots(); slot++) {
-            ItemStack stack = stacks.get(slot);
-            if (!stack.isEmpty()) {
-                ValueOutput item = items.addChild();
-                item.putInt("slot", slot);
-                item.store("stack", ItemStack.CODEC, stack);
-            }
-        }
-
-        output.putInt("selectedSlot", selectedSlot);
-        output.putBoolean("needBreath", needBreath);
-        output.putBoolean("needHealth", needHealth);
-        output.putInt("chestCavitySize", size.getId());
-        ValueOutput.ValueOutputList savedTasks = output.childrenList("tasks");
-        for (IChestCavityTask task : tasks) {
-            if (task instanceof ISerializableTask serializableTask) {
-                ValueOutput savedTask = savedTasks.addChild();
-                savedTask.store("type", Identifier.CODEC, serializableTask.getType());
-                savedTask.store("data", CompoundTag.CODEC, serializableTask.serializeNBT(owner.registryAccess()));
-            }
-        }
+        ChestCavityDataPersistence.write(this, output);
+        taskController.serialize(output);
     }
 
     @Override
     public void deserialize(ValueInput input) {
+        ChestCavityDataPersistence.read(this, input);
+        taskController.deserialize(input);
+    }
+
+    boolean isInitialized() {
+        return init;
+    }
+
+    void restorePersistentState(
+        boolean initialized,
+        int selectedSlot,
+        boolean needBreath,
+        boolean needHealth,
+        ChestCavitySize size,
+        List<ItemStack> restoredStacks
+    ) {
+        this.init = initialized;
+        this.selectedSlot = selectedSlot;
+        this.needBreath = needBreath;
+        this.needHealth = needHealth;
         stacks.clear();
-
-        // 旧存档存在附件但没有 init 字段时，视为已经初始化。
-        init = input.getBooleanOr("init", true);
-        updateSize(input.getInt("chestCavitySize").map(ChestCavitySize::byId)
-                .or(() -> input.getInt("Size").map(ChestCavitySize::bySlots))
-                .orElse(type != null ? type.getSize() : ChestCavitySize.DEFAULT_SIZE));
-
-        for (ValueInput item : input.childrenList("items").orElseGet(() -> input.childrenListOrEmpty("Items"))) {
-            int slot = item.getInt("slot").orElseGet(() -> item.getIntOr("Slot", -1));
-            if (slot >= 0 && slot < getSlots()) {
-                // 1.21.1 将物品字段直接保存到槽位条目中。
-                item.read("stack", ItemStack.CODEC).or(() -> item.read(ItemStack.MAP_CODEC))
-                        .ifPresent(stack -> stacks.set(slot, stack));
-            }
-        }
-
-        selectedSlot = input.getIntOr("selectedSlot", 0);
-        needBreath = input.getBooleanOr("needBreath", false);
-        needHealth = input.getBooleanOr("needHealth", false);
-
-        if (!owner.level().isClientSide()) {
-            tasks.clear();
-            for (ValueInput savedTask : input.childrenListOrEmpty("tasks")) {
-                var taskType = savedTask.read("type", Identifier.CODEC);
-                if (taskType.isEmpty()) continue;
-                CompoundTag data = savedTask.read("data", CompoundTag.CODEC).orElseGet(CompoundTag::new);
-                IChestCavityTask task = TaskManager.deserializeTask(this, taskType.get(), owner.registryAccess(), data);
-                if (task != null) {
-                    tasks.add(task);
-                }
-            }
+        updateSize(size);
+        for (int slot = 0; slot < restoredStacks.size(); slot++) {
+            stacks.set(slot, restoredStacks.get(slot));
         }
     }
 
@@ -387,8 +335,8 @@ public class ChestCavityData extends ItemStacksResourceHandler {
         if (size == newSize) return;
 
         NonNullList<ItemStack> resized = NonNullList.withSize(newSize.getSlots(), ItemStack.EMPTY);
-        for (int i = 0; i < Math.min(size(), resized.size()); i++) {
-            resized.set(i, stacks.get(i));
+        for (int index = 0; index < Math.min(size(), resized.size()); index++) {
+            resized.set(index, stacks.get(index));
         }
         setStacks(resized);
         size = newSize;
@@ -408,12 +356,12 @@ public class ChestCavityData extends ItemStacksResourceHandler {
             if (newSlots < oldSlots) {
                 // 缩小：处理多余器官
                 List<ItemStack> excess = new ArrayList<>();
-                for (int i = newSlots; i < oldSlots; i++) {
-                    ItemStack stack = getStackInSlot(i);
+                for (int index = newSlots; index < oldSlots; index++) {
+                    ItemStack stack = getStackInSlot(index);
                     if (!stack.isEmpty()) {
                         excess.add(stack.copy());
-                        stacks.set(i, ItemStack.EMPTY);
-                        ChestCavityUtil.changeOrgan(this, i, stack, ItemStack.EMPTY, false);
+                        stacks.set(index, ItemStack.EMPTY);
+                        ChestCavityUtil.changeOrgan(this, index, stack, ItemStack.EMPTY, false);
                     }
                 }
                 // 尝试放入玩家背包
@@ -493,46 +441,31 @@ public class ChestCavityData extends ItemStacksResourceHandler {
      * 向所有追踪者增量同步是否需要呼吸/健康
      */
     private void syncChestCavityFlags() {
-        if (owner.level().isClientSide()) return;
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(
-            owner,
-            new SyncChestCavityFlagsPacket(owner.getId(), needBreath, needHealth)
-        );
+        ChestCavityDataSynchronizer.syncFlags(this);
     }
 
     /**
      * 是否拥有某个器官
      */
     public boolean hasOrgan(Item item) {
-        for (int i = 0; i < getSlots(); i++) {
-            if (stacks.get(i).is(item)) {
-                return true;
-            }
-        }
-        return false;
+        return containsOrgan(candidate -> candidate.is(item));
     }
 
     public boolean hasOrgan(ItemStack stack) {
-        for (int i = 0; i < getSlots(); i++) {
-            if (ItemStack.isSameItemSameComponents(stacks.get(i), stack)) {
-                return true;
-            }
-        }
-        return false;
+        return containsOrgan(candidate -> ItemStack.isSameItemSameComponents(candidate, stack));
     }
 
     public boolean hasOrgan(TagKey<Item> tag) {
-        for (int i = 0; i < getSlots(); i++) {
-            if (stacks.get(i).is(tag)) {
-                return true;
-            }
-        }
-        return false;
+        return containsOrgan(candidate -> candidate.is(tag));
     }
 
     public boolean hasOrgan(Predicate<ItemStack> predicate) {
-        for (int i = 0; i < getSlots(); i++) {
-            if (predicate.test(stacks.get(i))) {
+        return containsOrgan(predicate);
+    }
+
+    private boolean containsOrgan(Predicate<ItemStack> predicate) {
+        for (int index = 0; index < getSlots(); index++) {
+            if (predicate.test(stacks.get(index))) {
                 return true;
             }
         }
@@ -543,39 +476,25 @@ public class ChestCavityData extends ItemStacksResourceHandler {
      * 获得同类器官在胸腔内的数量
      */
     public int getOrganCount(Item item) {
-        int count = 0;
-        for (int i = 0; i < getSlots(); i++) {
-            if (stacks.get(i).is(item)) {
-                count++;
-            }
-        }
-        return count;
+        return countOrgans(candidate -> candidate.is(item));
     }
 
     public int getOrganCount(ItemStack stack) {
-        int count = 0;
-        for (int i = 0; i < getSlots(); i++) {
-            if (ItemStack.isSameItemSameComponents(stacks.get(i), stack)) {
-                count++;
-            }
-        }
-        return count;
+        return countOrgans(candidate -> ItemStack.isSameItemSameComponents(candidate, stack));
     }
 
     public int getOrganCount(TagKey<Item> tag) {
-        int count = 0;
-        for (int i = 0; i < getSlots(); i++) {
-            if (stacks.get(i).is(tag)) {
-                count++;
-            }
-        }
-        return count;
+        return countOrgans(candidate -> candidate.is(tag));
     }
 
     public int getOrganCount(Predicate<ItemStack> predicate) {
+        return countOrgans(predicate);
+    }
+
+    private int countOrgans(Predicate<ItemStack> predicate) {
         int count = 0;
-        for (int i = 0; i < getSlots(); i++) {
-            if (predicate.test(stacks.get(i))) {
+        for (int index = 0; index < getSlots(); index++) {
+            if (predicate.test(stacks.get(index))) {
                 count++;
             }
         }
@@ -587,9 +506,9 @@ public class ChestCavityData extends ItemStacksResourceHandler {
      */
     public int getDistinctOrganTypeCount(TagKey<Item> tag) {
         Set<Item> distinctItems = new HashSet<>();
-        for (int i = 0; i < getSlots(); i++) {
-            if (stacks.get(i).is(tag)) {
-                distinctItems.add(stacks.get(i).getItem());
+        for (int index = 0; index < getSlots(); index++) {
+            if (stacks.get(index).is(tag)) {
+                distinctItems.add(stacks.get(index).getItem());
             }
         }
         return distinctItems.size();
@@ -599,36 +518,25 @@ public class ChestCavityData extends ItemStacksResourceHandler {
      * 获取第一个匹配的器官
      */
     public Optional<ItemStack> getFirstOrgan(Item item) {
-        for (int i = 0; i < getSlots(); i++) {
-            if (stacks.get(i).getItem() == item) {
-                return Optional.of(stacks.get(i));
-            }
-        }
-        return Optional.empty();
+        return findFirstOrgan(candidate -> candidate.getItem() == item);
     }
 
     public Optional<ItemStack> getFirstOrgan(ItemStack stack) {
-        for (int i = 0; i < getSlots(); i++) {
-            if (ItemStack.isSameItemSameComponents(stacks.get(i), stack)) {
-                return Optional.of(stacks.get(i));
-            }
-        }
-        return Optional.empty();
+        return findFirstOrgan(candidate -> ItemStack.isSameItemSameComponents(candidate, stack));
     }
 
     public Optional<ItemStack> getFirstOrgan(TagKey<Item> tag) {
-        for (int i = 0; i < getSlots(); i++) {
-            if (stacks.get(i).is(tag)) {
-                return Optional.of(stacks.get(i));
-            }
-        }
-        return Optional.empty();
+        return findFirstOrgan(candidate -> candidate.is(tag));
     }
 
     public Optional<ItemStack> getFirstOrgan(Predicate<ItemStack> predicate) {
-        for (int i = 0; i < getSlots(); i++) {
-            if (predicate.test(stacks.get(i))) {
-                return Optional.of(stacks.get(i));
+        return findFirstOrgan(predicate);
+    }
+
+    private Optional<ItemStack> findFirstOrgan(Predicate<ItemStack> predicate) {
+        for (int index = 0; index < getSlots(); index++) {
+            if (predicate.test(stacks.get(index))) {
+                return Optional.of(stacks.get(index));
             }
         }
         return Optional.empty();
@@ -642,9 +550,9 @@ public class ChestCavityData extends ItemStacksResourceHandler {
      */
     public List<ItemStack> filterOrgans(Predicate<ItemStack> predicate) {
         List<ItemStack> list = new ArrayList<>();
-        for (int i = 0; i < getSlots(); i++) {
-            if (predicate.test(stacks.get(i))) {
-                list.add(stacks.get(i));
+        for (int index = 0; index < getSlots(); index++) {
+            if (predicate.test(stacks.get(index))) {
+                list.add(stacks.get(index));
             }
         }
         return list;
@@ -654,33 +562,7 @@ public class ChestCavityData extends ItemStacksResourceHandler {
      * 触发 attachment 同步到所有 tracking 玩家
      */
     public void sync() {
-        owner.syncData(InitAttachmentType.CHEST_CAVITY);
-    }
-
-    /**
-     * 初始化修饰符
-     */
-    public void initAttributeModifier() {
-        // 应用胸腔类型的默认属性加成
-        for (AttributeBonus bonus : type.getTypeDefaultBonuses()) {
-            OrganAttributeUtil.updateAttributeModifier(owner, bonus.attribute(), bonus.create(ChestCavityBeyond.of("type_default")));
-        }
-
-        // 应用所有器官的基础属性和补偿属性
-        for (int i = 0; i < getSlots(); i++) {
-            ItemStack stack = getStackInSlot(i);
-            if (stack.isEmpty()) continue;
-            OrganAttributeUtil.updateOrganAttributeModifier(this, i, ItemStack.EMPTY, stack);
-            for (AttributeBonus bonus : type.getAttributeBonuses(stack.getItem())) {
-                OrganAttributeUtil.updateAttributeModifier(owner, bonus.attribute(), bonus.create(ChestCavityUtil.getSlotId(i)));
-            }
-        }
-
-        // 多轮刷新所有动态器官的 modifier 直到稳定
-        OrganAttributeUtil.refreshAllDynamicAttributes(this);
-
-        OrganAttributeUtil.updateDefaultModifier(this);
-        OrganAttributeUtil.updateScale(this);
+        ChestCavityDataSynchronizer.syncAttachment(this);
     }
 
     /**
@@ -688,27 +570,25 @@ public class ChestCavityData extends ItemStacksResourceHandler {
      */
     public void tick() {
         if (!owner.level().isClientSide()) {
-            applyHealth();
-            applyFiltration();
-            applyPhotosynthesis();
-            for (int i = 0; i < getSlots(); i++) {
-                ItemStack stack = stacks.get(i);
-                ChestCavityUtil.organTick(this, i, stack);
-            }
+            tickServer();
         }
-        if (!(owner instanceof Player) && !owner.level().isClientSide()) {
+        tickTasks();
+    }
+
+    private void tickServer() {
+        applyHealth();
+        applyFiltration();
+        applyPhotosynthesis();
+        for (int index = 0; index < getSlots(); index++) {
+            ChestCavityUtil.organTick(this, index, stacks.get(index));
+        }
+        if (!(owner instanceof Player)) {
             itemCooldowns.tick();
         }
-        // 客户端和服务端都要执行task
-        Iterator<IChestCavityTask> iterator = tasks.iterator();
-        while (iterator.hasNext()) {
-            IChestCavityTask task = iterator.next();
-            task.tick(owner);
-            if (task.canRemove(owner)) {
-                task.onRemoved(owner);
-                iterator.remove();
-            }
-        }
+    }
+
+    private void tickTasks() {
+        taskController.tick();
     }
 
     /**
@@ -726,8 +606,7 @@ public class ChestCavityData extends ItemStacksResourceHandler {
      * @param task 胸腔任务
      */
     public void addTask(IChestCavityTask task) {
-        tasks.add(task);
-        task.onAdded(owner);
+        taskController.add(task);
     }
 
     /**
@@ -736,7 +615,7 @@ public class ChestCavityData extends ItemStacksResourceHandler {
      * @return 胸腔任务列表
      */
     public List<IChestCavityTask> getTasks() {
-        return tasks;
+        return taskController.getTasks();
     }
 
     /**
@@ -746,12 +625,7 @@ public class ChestCavityData extends ItemStacksResourceHandler {
      * @return 是否存在符合条件的任务
      */
     public boolean hasTaskIf(Predicate<IChestCavityTask> predicate) {
-        for (IChestCavityTask task : tasks) {
-            if (predicate.test(task)) {
-                return true;
-            }
-        }
-        return false;
+        return taskController.hasTaskIf(predicate);
     }
 
     /**
@@ -761,12 +635,7 @@ public class ChestCavityData extends ItemStacksResourceHandler {
      * @return 第一个符合条件的任务
      */
     public Optional<IChestCavityTask> getFirstTaskIf(Predicate<IChestCavityTask> predicate) {
-        for (IChestCavityTask task : tasks) {
-            if (predicate.test(task)) {
-                return Optional.of(task);
-            }
-        }
-        return Optional.empty();
+        return taskController.getFirstTaskIf(predicate);
     }
 
     /**
@@ -776,16 +645,7 @@ public class ChestCavityData extends ItemStacksResourceHandler {
      * @return 是否成功删除
      */
     public boolean removeTaskIf(Predicate<IChestCavityTask> predicate) {
-        Iterator<IChestCavityTask> iterator = tasks.iterator();
-        while (iterator.hasNext()) {
-            IChestCavityTask task = iterator.next();
-            if (predicate.test(task)) {
-                task.onRemoved(owner);
-                iterator.remove();
-                return true;
-            }
-        }
-        return false;
+        return taskController.removeTaskIf(predicate);
     }
 
     /**
@@ -795,16 +655,7 @@ public class ChestCavityData extends ItemStacksResourceHandler {
      * @return 是否成功删除
      */
     public boolean removeTask(IChestCavityTask task) {
-        Iterator<IChestCavityTask> iterator = tasks.iterator();
-        while (iterator.hasNext()) {
-            IChestCavityTask current = iterator.next();
-            if (current == task) {
-                task.onRemoved(owner);
-                iterator.remove();
-                return true;
-            }
-        }
-        return false;
+        return taskController.remove(task);
     }
 
     /**
@@ -814,29 +665,14 @@ public class ChestCavityData extends ItemStacksResourceHandler {
      * @return 删除的任务数量
      */
     public int removeTasks(Predicate<IChestCavityTask> predicate) {
-        int removed = 0;
-        Iterator<IChestCavityTask> iterator = tasks.iterator();
-        while (iterator.hasNext()) {
-            IChestCavityTask task = iterator.next();
-            if (predicate.test(task)) {
-                task.onRemoved(owner);
-                iterator.remove();
-                removed++;
-            }
-        }
-        return removed;
+        return taskController.removeTasks(predicate);
     }
 
     /**
      * 清空所有任务
      */
     public void clearTasks() {
-        Iterator<IChestCavityTask> iterator = tasks.iterator();
-        while (iterator.hasNext()) {
-            IChestCavityTask task = iterator.next();
-            task.onRemoved(owner);
-            iterator.remove();
-        }
+        taskController.clear();
     }
 
     /**
@@ -921,9 +757,9 @@ public class ChestCavityData extends ItemStacksResourceHandler {
      * @return 默认属性值
      */
     public double getDefaultValue(Holder<Attribute> attribute) {
-        Map<Holder<Attribute>, Double> typeAttrs = type.getDefaultAttributes(owner.getType());
-        if (typeAttrs.containsKey(attribute)) {
-            return typeAttrs.get(attribute);
+        Map<Holder<Attribute>, Double> typeAttributes = type.getDefaultAttributes(owner.getType());
+        if (typeAttributes.containsKey(attribute)) {
+            return typeAttributes.get(attribute);
         }
         AttributeInstance instance = owner.getAttribute(attribute);
         return instance != null ? instance.getBaseValue() : 0;
@@ -953,45 +789,14 @@ public class ChestCavityData extends ItemStacksResourceHandler {
         needBreath = type.getNeedBreath();
         needHealth = type.getNeedHealth();
 
-        // 检测当前器官是否为源类型原始默认器官（未被修改过）
-        NonNullList<Item> sourceDefaults = sourceType.getOrgans();
-        boolean unchanged = true;
-        for (int i = 0; i < stacks.size(); i++) {
-            if (stacks.get(i).getItem() != sourceDefaults.get(i)) {
-                unchanged = false;
-                break;
-            }
-        }
+        boolean unchanged = hasDefaultOrgans(sourceType);
 
         if (unchanged) {
             // 未被修改过：直接初始化
             init = false;
             init();
         } else {
-            // 已被修改过：逐个按源类型的映射表转换
-            for (int i = 0; i < getSlots(); i++) {
-                ItemStack current = stacks.get(i);
-                if (current.isEmpty()) continue;
-
-                ItemStack converted = sourceType.getConversionResult(
-                    ChestCavityUtil.createContext(this, i, current),
-                    type.getId()
-                );
-                if (converted != current || !ItemStack.isSameItemSameComponents(converted, current)) {
-                    stacks.set(i, converted);
-                }
-            }
-
-            // 属性修饰符：新实体上没有旧修饰符（NeoForge 不拷贝 AttributeModifier），直接全量应用
-            initAttributeModifier();
-
-            // 触发 organAdded：确保 add 专有效果在新实体上正确初始化
-            for (int i = 0; i < getSlots(); i++) {
-                ItemStack stack = stacks.get(i);
-                if (!stack.isEmpty()) {
-                    ChestCavityUtil.organAdded(this, i, stack);
-                }
-            }
+            convertModifiedOrgans(sourceType);
         }
         // 器官转换直接操作 stacks，不经 changeOrgan，需单独标记变更计数
         bumpOrganChangeCount();
@@ -1003,6 +808,44 @@ public class ChestCavityData extends ItemStacksResourceHandler {
         // unchanged 分支已由 init() 末尾同步，无需重复
         if (!unchanged) {
             sync();
+        }
+    }
+
+    private boolean hasDefaultOrgans(ChestCavityType sourceType) {
+        List<Item> sourceDefaults = sourceType.getOrgans();
+        for (int index = 0; index < stacks.size(); index++) {
+            if (stacks.get(index).getItem() != sourceDefaults.get(index)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private void convertModifiedOrgans(ChestCavityType sourceType) {
+        // 已被修改过：逐个按源类型的映射表转换
+        for (int index = 0; index < getSlots(); index++) {
+            ItemStack current = stacks.get(index);
+            if (current.isEmpty()) continue;
+
+            ItemStack converted = sourceType.getConversionResult(
+                ChestCavityUtil.createContext(this, index, current),
+                type.getId()
+            );
+            if (converted != current || !ItemStack.isSameItemSameComponents(converted, current)) {
+                stacks.set(index, converted);
+            }
+        }
+
+        // 属性修饰符：新实体上没有旧修饰符（NeoForge 不拷贝 AttributeModifier），直接全量应用
+        OrganAttributeUtil.initializeChestCavityAttributes(this);
+
+        // 触发 organAdded：确保 add 专有效果在新实体上正确初始化
+        for (int index = 0; index < getSlots(); index++) {
+            ItemStack stack = stacks.get(index);
+            if (!stack.isEmpty()) {
+                ChestCavityUtil.organAdded(this, index, stack);
+            }
         }
     }
 }

@@ -22,9 +22,9 @@ public abstract class SnowGolemMixin extends AbstractGolem {
      * 没有雪之心就禁止发射雪球
      */
     @Inject(
-            method = "performRangedAttack",
-            at = @At("HEAD"),
-            cancellable = true
+        method = "performRangedAttack(Lnet/minecraft/world/entity/LivingEntity;F)V",
+        at = @At("HEAD"),
+        cancellable = true
     )
     public void chestCavityBeyond$performRangedAttack(LivingEntity target, float distanceFactor, CallbackInfo ci) {
         if (!ChestCavityUtil.getData(this).hasOrgan(InitItem.SNOW_CORE.get())) {

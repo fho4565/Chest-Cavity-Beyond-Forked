@@ -14,9 +14,14 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(ApplyStatusEffectsConsumeEffect.class)
 public abstract class ApplyStatusEffectsConsumeEffectMixin {
-    @WrapOperation(method = "apply", at = @At(value = "INVOKE",
-            target = "Lnet/minecraft/world/entity/LivingEntity;addEffect(Lnet/minecraft/world/effect/MobEffectInstance;)Z"))
-    private boolean chestCavityBeyond$filterFoodEffects(LivingEntity user, MobEffectInstance effect, Operation<Boolean> original,
+    @WrapOperation(
+        method = "apply(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;)Z",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/LivingEntity;addEffect(Lnet/minecraft/world/effect/MobEffectInstance;)Z"
+        )
+    )
+    public boolean chestCavityBeyond$apply(LivingEntity user, MobEffectInstance effect, Operation<Boolean> original,
                                                        @Local(argsOnly = true) ItemStack stack) {
         return (!stack.has(DataComponents.FOOD) || MixinUtil.shouldAddEatEffect(user, effect))
                 && original.call(user, effect);

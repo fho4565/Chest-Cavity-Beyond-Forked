@@ -24,11 +24,11 @@ public abstract class BottleItemMixin extends Item {
     }
 
     @Inject(
-            method = "use",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/player/Player;getItemInHand(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;"
-            )
+        method = "use(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/player/Player;getItemInHand(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;"
+        )
     )
     public void chestCavityBeyond$use(Level level, Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir, @Local LocalRef<List<AreaEffectCloud>> list) {
         // 使用新增龙息检测方法

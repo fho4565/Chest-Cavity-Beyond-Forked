@@ -4,7 +4,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
 import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
 import net.minecraft.world.level.Level;
 import net.zhaiji.chestcavitybeyond.event.CommonEventHandler;
@@ -16,8 +16,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(WitherSkeleton.class)
-public class WitherSkeletonMixin extends Monster {
-    public WitherSkeletonMixin(EntityType<? extends Monster> entityType, Level level) {
+public abstract class WitherSkeletonMixin extends AbstractSkeleton {
+    public WitherSkeletonMixin(EntityType<? extends AbstractSkeleton> entityType, Level level) {
         super(entityType, level);
     }
 
@@ -25,11 +25,11 @@ public class WitherSkeletonMixin extends Monster {
      * @see CommonEventHandler#handlerLivingDamageEvent$Pre
      */
     @Redirect(
-            method = "doHurtTarget",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/LivingEntity;addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z"
-            )
+        method = "doHurtTarget(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/Entity;)Z",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/LivingEntity;addEffect(Lnet/minecraft/world/effect/MobEffectInstance;Lnet/minecraft/world/entity/Entity;)Z"
+        )
     )
     public boolean chestCavityBeyond$doHurtTarget(LivingEntity instance, MobEffectInstance flag, Entity entity) {
         return false;
@@ -39,11 +39,11 @@ public class WitherSkeletonMixin extends Monster {
      * @see CommonEventHandler#handlerMobEffectEvent$Applicable
      */
     @Inject(
-            method = "canBeAffected",
-            at = @At("HEAD"),
-            cancellable = true
+        method = "canBeAffected(Lnet/minecraft/world/effect/MobEffectInstance;)Z",
+        at = @At("HEAD"),
+        cancellable = true
     )
-    public void chestCavityBeyond$doHurtTarget(MobEffectInstance potioneffect, CallbackInfoReturnable<Boolean> cir) {
+    public void chestCavityBeyond$canBeAffected(MobEffectInstance potioneffect, CallbackInfoReturnable<Boolean> cir) {
         if (getAttributeValue(InitAttribute.WITHERED) <= 0) {
             cir.setReturnValue(super.canBeAffected(potioneffect));
         }

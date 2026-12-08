@@ -2,45 +2,8 @@ package net.zhaiji.chestcavitybeyond.core.manager;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.animal.fish.AbstractFish;
-import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.animal.feline.Cat;
-import net.minecraft.world.entity.animal.golem.IronGolem;
-import net.minecraft.world.entity.animal.feline.Ocelot;
-import net.minecraft.world.entity.animal.polarbear.PolarBear;
-import net.minecraft.world.entity.animal.rabbit.Rabbit;
-import net.minecraft.world.entity.animal.golem.SnowGolem;
-import net.minecraft.world.entity.animal.turtle.Turtle;
-import net.minecraft.world.entity.animal.fish.WaterAnimal;
-import net.minecraft.world.entity.animal.frog.Frog;
-import net.minecraft.world.entity.animal.goat.Goat;
-import net.minecraft.world.entity.animal.equine.Horse;
-import net.minecraft.world.entity.animal.equine.Llama;
-import net.minecraft.world.entity.animal.sniffer.Sniffer;
-import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
-import net.minecraft.world.entity.boss.wither.WitherBoss;
-import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
-import net.minecraft.world.entity.monster.Blaze;
-import net.minecraft.world.entity.monster.spider.CaveSpider;
-import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.monster.ElderGuardian;
-import net.minecraft.world.entity.monster.EnderMan;
-import net.minecraft.world.entity.monster.Ghast;
-import net.minecraft.world.entity.monster.Guardian;
-import net.minecraft.world.entity.monster.MagmaCube;
-import net.minecraft.world.entity.monster.Ravager;
-import net.minecraft.world.entity.monster.hoglin.Hoglin;
-import net.minecraft.world.entity.monster.Shulker;
-import net.minecraft.world.entity.monster.Slime;
-import net.minecraft.world.entity.monster.spider.Spider;
-import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
-import net.minecraft.world.entity.monster.zombie.Zombie;
-import net.minecraft.world.entity.monster.breeze.Breeze;
-import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.item.Items;
 import net.zhaiji.chestcavitybeyond.ChestCavityBeyond;
 import net.zhaiji.chestcavitybeyond.api.ChestCavityType;
@@ -48,12 +11,14 @@ import net.zhaiji.chestcavitybeyond.register.InitAttribute;
 import net.zhaiji.chestcavitybeyond.register.InitItem;
 
 import java.util.LinkedHashMap;
+import java.util.Collections;
 import java.util.Map;
+import java.util.Objects;
 
 public class ChestCavityTypeManager {
-    public static final Map<Identifier, ChestCavityType> CHEST_CAVITY_TYPE_REGISTRY = new LinkedHashMap<>();
+    private static final Map<Identifier, ChestCavityType> CHEST_CAVITY_TYPE_REGISTRY = new LinkedHashMap<>();
 
-    public static final Map<EntityType<? extends LivingEntity>, ChestCavityType> ENTITY_CHEST_CAVITY_TYPE_MAP = new LinkedHashMap<>();
+    private static final Map<EntityType<? extends LivingEntity>, ChestCavityType> ENTITY_CHEST_CAVITY_TYPE_MAP = new LinkedHashMap<>();
     private static boolean componentsBound;
 
     public static final ChestCavityType HUMAN = register(ChestCavityBeyond.of("human"))
@@ -1069,156 +1034,7 @@ public class ChestCavityTypeManager {
      */
     public static synchronized ChestCavityType getType(LivingEntity entity) {
         ChestCavityType type = ENTITY_CHEST_CAVITY_TYPE_MAP.get(entity.getType());
-        if (type == null) {
-            EntityType<? extends LivingEntity> entityType = (EntityType<? extends LivingEntity>) entity.getType();
-            // 数据驱动的两栖声明，优先于全部 instanceof 推断
-            if (entityType.builtInRegistryHolder().is(EntityTypeTagManager.AMPHIBIOUS)) {
-                return registerEntity(entityType, AMPHIBIOUS);
-            }
-            // 以下为 instanceof 回退检测，子类必须在父类之前
-
-            // 远古守卫者（Guardian 的子类，先于 Guardian 检测）
-            if (entity instanceof ElderGuardian) {
-                return registerEntity(entityType, ELDER_GUARDIAN);
-            }
-            // 守卫者（水生类别 WATER_CREATURE，需在水生检测之前）
-            if (entity instanceof Guardian) {
-                return registerEntity(entityType, GUARDIAN);
-            }
-            // 凋灵骷髅（AbstractSkeleton 的子类，先于普通骷髅检测）
-            if (entity instanceof WitherSkeleton) {
-                return registerEntity(entityType, WITHER_SKELETON);
-            }
-            // 骷髅
-            if (entity instanceof AbstractSkeleton) {
-                return registerEntity(entityType, SKELETON);
-            }
-            // 洞穴蜘蛛（Spider 的子类，先于蜘蛛检测）
-            if (entity instanceof CaveSpider) {
-                return registerEntity(entityType, CAVE_SPIDER);
-            }
-            // 蜘蛛
-            if (entity instanceof Spider) {
-                return registerEntity(entityType, SPIDER);
-            }
-            // 节肢生物
-            if (entityType.builtInRegistryHolder().is(EntityTypeTags.ARTHROPOD)) {
-                return registerEntity(entityType, ARTHROPOD);
-            }
-            // 亡灵
-            if (entity instanceof Zombie || entityType.builtInRegistryHolder().is(EntityTypeTags.UNDEAD)) {
-                return registerEntity(entityType, UNDEAD);
-            }
-            // 苦力怕
-            if (entity instanceof Creeper) {
-                return registerEntity(entityType, CREEPER);
-            }
-            // 烈焰人
-            if (entity instanceof Blaze) {
-                return registerEntity(entityType, BLAZE);
-            }
-            // 劫掠兽
-            if (entity instanceof Ravager) {
-                return registerEntity(entityType, RAVAGER);
-            }
-            // 末影人
-            if (entity instanceof EnderMan) {
-                return registerEntity(entityType, ENDER);
-            }
-            // 末影龙
-            if (entity instanceof EnderDragon) {
-                return registerEntity(entityType, ENDER_DRAGON);
-            }
-            // 恶魂
-            if (entity instanceof Ghast) {
-                return registerEntity(entityType, GHAST);
-            }
-            // 凋灵
-            if (entity instanceof WitherBoss) {
-                return registerEntity(entityType, WITHER);
-            }
-            // 潜影贝
-            if (entity instanceof Shulker) {
-                return registerEntity(entityType, SHULKER);
-            }
-            // 铁傀儡
-            if (entity instanceof IronGolem) {
-                return registerEntity(entityType, IRON_GOLEM);
-            }
-            // 雪傀儡
-            if (entity instanceof SnowGolem) {
-                return registerEntity(entityType, SNOW_GOLEM);
-            }
-            // 旋风人
-            if (entity instanceof Breeze) {
-                return registerEntity(entityType, BREEZE);
-            }
-            // 岩浆怪（Slime 子类，需在史莱姆检测之前）
-            if (entity instanceof MagmaCube) {
-                return registerEntity(entityType, MAGMA_CUBE);
-            }
-            // 史莱姆
-            if (entity instanceof Slime) {
-                return registerEntity(entityType, SLIME);
-            }
-            // 监守者
-            if (entity instanceof Warden) {
-                return registerEntity(entityType, WARDEN);
-            }
-            // 羊驼（Animal 子类，需在动物检测之前）
-            if (entity instanceof Llama) {
-                return registerEntity(entityType, LLAMA);
-            }
-            // 疣猪兽（Animal 子类，需在动物检测之前）
-            if (entity instanceof Hoglin) {
-                return registerEntity(entityType, HOGLIN);
-            }
-            // 力量型动物（北极熊/嗅探兽，Animal 子类，需在动物检测之前）
-            if (entity instanceof PolarBear || entity instanceof Sniffer) {
-                return registerEntity(entityType, BRUTE_ANIMAL);
-            }
-            // 速度型动物（猫/豹猫/马，Animal 子类，需在动物检测之前）
-            if (entity instanceof Cat || entity instanceof Ocelot || entity instanceof Horse) {
-                return registerEntity(entityType, SWIFT_ANIMAL);
-            }
-            // 山羊（Animal 子类，需在动物检测之前）
-            if (entity instanceof Goat) {
-                return registerEntity(entityType, LEAPING_ANIMAL);
-            }
-            // 海龟（Animal 子类，需在动物检测之前）
-            if (entity instanceof Turtle) {
-                return registerEntity(entityType, TURTLE);
-            }
-            // 青蛙（Animal 子类，需在动物检测之前）
-            if (entity instanceof Frog) {
-                return registerEntity(entityType, FROG);
-            }
-            // 兔子（Animal 子类，需在动物检测之前）
-            if (entity instanceof Rabbit) {
-                return registerEntity(entityType, RABBIT);
-            }
-            // 鱼类（AbstractFish 子类，含蝌蚪等）
-            if (entity instanceof AbstractFish) {
-                return registerEntity(entityType, FISH);
-            }
-            // 水生生物（鳃呼吸）
-            // 注意：此处会拦住部分 Animal 子类的水生生物（如美西螈，在水中呼吸、上岸窒息）
-            // 也会提前拦住一些可以在水下呼吸的生物，但难以通过简单的 instanceof/category 判断来区分真正的两栖生物，因此需要注意一下
-            if (entity instanceof WaterAnimal
-                || entityType.getCategory() == MobCategory.WATER_CREATURE
-                || entityType.getCategory() == MobCategory.WATER_AMBIENT
-                || entityType.getCategory() == MobCategory.UNDERGROUND_WATER_CREATURE) {
-                return registerEntity(entityType, AQUATIC);
-            }
-            // 动物（陆地动物）
-            // 上方水生检测可能已提前拦住部分可在水下呼吸的 Animal 子类
-            if (entity instanceof Animal || entityType.getCategory() == MobCategory.CREATURE) {
-                return registerEntity(entityType, ANIMAL);
-            }
-            // 以上检测全未通过，就注册一套新的人类器官给它
-            return registerEntity(entityType, HUMAN);
-        }
-        return type;
+        return type != null ? type : ChestCavityTypeResolver.resolveAndRegister(entity);
     }
 
     /**
@@ -1232,6 +1048,25 @@ public class ChestCavityTypeManager {
         return CHEST_CAVITY_TYPE_REGISTRY.getOrDefault(name, HUMAN);
     }
 
+    public static synchronized Map<Identifier, ChestCavityType> getRegisteredTypes() {
+        return Collections.unmodifiableMap(new LinkedHashMap<>(CHEST_CAVITY_TYPE_REGISTRY));
+    }
+
+    public static synchronized Map<EntityType<? extends LivingEntity>, ChestCavityType> getEntityAssignments() {
+        return Collections.unmodifiableMap(new LinkedHashMap<>(ENTITY_CHEST_CAVITY_TYPE_MAP));
+    }
+
+    public static synchronized ChestCavityType registerType(ChestCavityType chestCavityType) {
+        Objects.requireNonNull(chestCavityType, "chestCavityType");
+        Identifier typeId = Objects.requireNonNull(chestCavityType.getId(), "chestCavityType.id");
+        CHEST_CAVITY_TYPE_REGISTRY.put(typeId, chestCavityType);
+        return chestCavityType;
+    }
+
+    public static synchronized boolean removeType(Identifier typeId) {
+        return CHEST_CAVITY_TYPE_REGISTRY.remove(typeId) != null;
+    }
+
     /**
      * 为实体类型注册胸腔类型
      *
@@ -1243,6 +1078,17 @@ public class ChestCavityTypeManager {
         if (componentsBound) chestCavityType.builder(entityType);
         ENTITY_CHEST_CAVITY_TYPE_MAP.put(entityType, chestCavityType);
         return chestCavityType;
+    }
+
+    public static synchronized void assignEntityType(
+        EntityType<? extends LivingEntity> entityType,
+        ChestCavityType chestCavityType
+    ) {
+        registerEntity(entityType, chestCavityType);
+    }
+
+    public static synchronized boolean removeEntityType(EntityType<? extends LivingEntity> entityType) {
+        return ENTITY_CHEST_CAVITY_TYPE_MAP.remove(entityType) != null;
     }
 
     public static synchronized void rebuildDefaultAttributes() {
@@ -1273,7 +1119,6 @@ public class ChestCavityTypeManager {
     public static ChestCavityType register(Identifier name) {
         ChestCavityType chestCavityType = new ChestCavityType();
         chestCavityType.setId(name);
-        CHEST_CAVITY_TYPE_REGISTRY.put(name, chestCavityType);
-        return chestCavityType;
+        return registerType(chestCavityType);
     }
 }

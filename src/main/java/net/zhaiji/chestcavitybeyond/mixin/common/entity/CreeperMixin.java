@@ -21,11 +21,11 @@ public abstract class CreeperMixin extends Monster {
     }
 
     @ModifyExpressionValue(
-            method = "tick",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/monster/Creeper;isIgnited()Z"
-            )
+        method = "tick()V",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/monster/Creeper;isIgnited()Z"
+        )
     )
     public boolean chestCavityBeyond$tick(boolean original) {
         // 保险起见，没有对应属性，就算点燃了也不能碰撞
@@ -33,11 +33,11 @@ public abstract class CreeperMixin extends Monster {
     }
 
     @ModifyExpressionValue(
-            method = "mobInteract",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/tags/TagKey;)Z"
-            )
+        method = "mobInteract(Lnet/minecraft/world/entity/player/Player;Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/InteractionResult;",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/item/ItemStack;is(Lnet/minecraft/tags/TagKey;)Z"
+        )
     )
     public boolean chestCavityBeyond$mobInteract(boolean original) {
         // 没有对应属性不许点燃
@@ -51,9 +51,9 @@ public abstract class CreeperMixin extends Monster {
         private Creeper creeper;
 
         @Inject(
-                method = "tick",
-                at = @At("HEAD"),
-                cancellable = true
+            method = "tick()V",
+            at = @At("HEAD"),
+            cancellable = true
         )
         public void chestCavityBeyond$tick(CallbackInfo ci) {
             // 没有对应属性不许膨胀

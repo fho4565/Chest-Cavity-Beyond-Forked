@@ -20,8 +20,8 @@ public abstract class EnderDragonMixin extends Mob {
     @Definition(id = "tickCount", field = "Lnet/minecraft/world/entity/boss/enderdragon/EnderDragon;tickCount:I")
     @Expression("this.tickCount % 10 == 0")
     @ModifyExpressionValue(
-            method = "checkCrystals",
-            at = @At("MIXINEXTRAS:EXPRESSION")
+        method = "checkCrystals()V",
+        at = @At("MIXINEXTRAS:EXPRESSION")
     )
     public boolean chestCavityBeyond$checkCrystals(boolean original) {
         // 没有结晶属性禁止回血

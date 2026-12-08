@@ -25,9 +25,9 @@ public abstract class BreezeShootMixin extends Behavior<Breeze> {
      * 没有核心不允许发射风弹
      */
     @Inject(
-            method = "tick(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/monster/breeze/Breeze;J)V",
-            at = @At("HEAD"),
-            cancellable = true
+        method = "tick(Lnet/minecraft/server/level/ServerLevel;Lnet/minecraft/world/entity/monster/breeze/Breeze;J)V",
+        at = @At("HEAD"),
+        cancellable = true
     )
     public void chestCavityBeyond$tick(ServerLevel level, Breeze owner, long gameTime, CallbackInfo ci) {
         if (!ChestCavityUtil.getData(owner).hasOrgan(InitItem.BREEZE_CORE.get())) {

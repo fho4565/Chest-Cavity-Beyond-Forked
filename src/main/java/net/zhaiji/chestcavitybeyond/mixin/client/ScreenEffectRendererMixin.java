@@ -13,7 +13,7 @@ public abstract class ScreenEffectRendererMixin {
      * 免疫火焰伤害时隐藏屏幕火焰覆盖层，避免视觉与实际免疫状态不一致
      */
     @ModifyExpressionValue(
-        method = "renderScreenEffect",
+        method = "renderScreenEffect(ZZFLnet/minecraft/client/renderer/SubmitNodeCollector;Z)V",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/client/player/LocalPlayer;isOnFire()Z"

@@ -76,19 +76,15 @@ import net.zhaiji.chestcavitybeyond.util.RespawnSafetyUtil;
 public class CommonEventHandler {
     /**
      * 为物品注册器官capability
-     *
-     * @param event 注册capability事件
      */
     public static void handlerRegisterCapabilitiesEvent(RegisterCapabilitiesEvent event) {
-        OrganManager.getRegistry().forEach((item, organ) -> {
+        OrganManager.getRegisteredOrgans().forEach((item, organ) -> {
             event.registerItem(CapabilityManager.ORGAN, (itemStack, context) -> organ, item);
         });
     }
 
     /**
      * 注册酿造台配方
-     *
-     * @param event 注册酿造配方事件
      */
     public static void handlerRegisterBrewingRecipesEvent(RegisterBrewingRecipesEvent event) {
         // 恶魂之泪 + 毒腺 → 炼金腺
@@ -103,8 +99,7 @@ public class CommonEventHandler {
      * 注册器官
      * <p>
      * 在此阶段注册为已有物品添加器官能力，并触发器官注册事件供外部模组使用。
-     *
-     * @param event FML常规设置事件
+     * </p>
      */
     public static void handlerFMLCommonSetupEvent(FMLCommonSetupEvent event) {
         // 下界之星器官注册
@@ -131,10 +126,22 @@ public class CommonEventHandler {
 
     /**
      * 注册实体类型关联胸腔类型
-     *
-     * @param event FML完成事件
      */
     public static void handlerFMLLoadCompleteEvent(FMLLoadCompleteEvent event) {
+        registerVanillaChestCavityTypes();
+
+        // 第三方模组胸腔类型兼容注册
+        CompatChestCavityManager.register();
+
+        ModLoader.postEvent(new ChestCavityRegisterEvent());
+
+        ItemTagManager.sort();
+        AttributeDisplayManager.sort();
+
+        ModLoader.postEvent(new ChestCavityRegisterCompletedEvent());
+    }
+
+    private static void registerVanillaChestCavityTypes() {
         // 人类
         ChestCavityTypeManager.registerEntity(EntityType.PLAYER, ChestCavityTypeManager.HUMAN);
         ChestCavityTypeManager.registerEntity(EntityType.VILLAGER, ChestCavityTypeManager.HUMAN);
@@ -266,51 +273,16 @@ public class CommonEventHandler {
         ChestCavityTypeManager.registerEntity(EntityType.SNOW_GOLEM, ChestCavityTypeManager.SNOW_GOLEM);
         // 盔甲架
         ChestCavityTypeManager.registerEntity(EntityType.ARMOR_STAND, ChestCavityTypeManager.ARMOR_STAND);
-
-        // 第三方模组胸腔类型兼容注册
-        CompatChestCavityManager.register();
-
-        ModLoader.postEvent(new ChestCavityRegisterEvent());
-
-        ItemTagManager.sort();
-        AttributeDisplayManager.sort();
-
-        ModLoader.postEvent(new ChestCavityRegisterCompletedEvent());
     }
 
     /**
      * 实体加入世界时附加胸腔数据，未初始化的实体（含存档中途加入 mod 的存量生物）填充默认器官
-     *
-     * @param event 实体加入维度事件
      */
     public static void handlerEntityJoinLevelEvent(EntityJoinLevelEvent event) {
         if (!(event.getLevel() instanceof ServerLevel serverLevel) || !(event.getEntity() instanceof LivingEntity entity)) return;
 
         boolean loadedFromDisk = event.loadedFromDisk();
-        Runnable initialize = () -> {
-            if (entity.isRemoved() || entity.level() != serverLevel) return;
-
-            // 无胸腔数据或数据未初始化的实体（含存档中途加入 mod 的存量生物）填充默认器官
-            ChestCavityData data = entity.getData(InitAttachmentType.CHEST_CAVITY);
-            data.init();
-            if (loadedFromDisk) {
-                // 从磁盘加载的实体不会重算属性，chest_cavity_scale 修饰符随 NBT 恢复旧值，需按当前配置刷新
-                OrganAttributeUtil.updateScale(data);
-            }
-            // Goal 注入对所有 Mob 执行（含从存档加载的，因 goalSelector 不序列化）
-            if (entity instanceof Mob mob) {
-                UseOrganSkillGoal skillGoal = mob.goalSelector.getAvailableGoals().stream()
-                    .filter(wrapped -> wrapped.getGoal() instanceof UseOrganSkillGoal)
-                    .map(wrapped -> (UseOrganSkillGoal) wrapped.getGoal())
-                    .findFirst()
-                    .orElse(null);
-                if (skillGoal == null) {
-                    skillGoal = new UseOrganSkillGoal(mob);
-                    mob.goalSelector.addGoal(3, skillGoal);
-                }
-                data.setSkillGoal(skillGoal);
-            }
-        };
+        Runnable initialize = () -> initializeChestCavity(entity, serverLevel, loadedFromDisk);
 
         MinecraftServer server = serverLevel.getServer();
         if (server.isSameThread()) {
@@ -320,10 +292,36 @@ public class CommonEventHandler {
         }
     }
 
+    private static void initializeChestCavity(LivingEntity entity, ServerLevel serverLevel, boolean loadedFromDisk) {
+        if (entity.isRemoved() || entity.level() != serverLevel) return;
+
+        // 无胸腔数据或数据未初始化的实体（含存档中途加入 mod 的存量生物）填充默认器官
+        ChestCavityData data = entity.getData(InitAttachmentType.CHEST_CAVITY);
+        data.init();
+        if (loadedFromDisk) {
+            // 从磁盘加载的实体不会重算属性，chest_cavity_scale 修饰符随 NBT 恢复旧值，需按当前配置刷新
+            OrganAttributeUtil.updateScale(data);
+        }
+        if (entity instanceof Mob mob) {
+            installOrganSkillGoal(mob, data);
+        }
+    }
+
+    private static void installOrganSkillGoal(Mob mob, ChestCavityData data) {
+        UseOrganSkillGoal skillGoal = mob.goalSelector.getAvailableGoals().stream()
+            .filter(wrapped -> wrapped.getGoal() instanceof UseOrganSkillGoal)
+            .map(wrapped -> (UseOrganSkillGoal) wrapped.getGoal())
+            .findFirst()
+            .orElse(null);
+        if (skillGoal == null) {
+            skillGoal = new UseOrganSkillGoal(mob);
+            mob.goalSelector.addGoal(3, skillGoal);
+        }
+        data.setSkillGoal(skillGoal);
+    }
+
     /**
      * 为所有实体添加默认初始化器官属性
-     *
-     * @param event 实体属性初始化事件
      */
     public static void handlerEntityAttributeModificationEvent(EntityAttributeModificationEvent event) {
         event.getTypes().forEach(entityType -> {
@@ -335,12 +333,10 @@ public class CommonEventHandler {
 
     /**
      * 重置玩家器官属性，并为缺失关键器官的玩家补充最低限度的器官以避免反复死亡
-     *
-     * @param event 玩家重生事件
      */
     public static void handlerPlayerEvent$PlayerRespawnEvent(PlayerEvent.PlayerRespawnEvent event) {
         ChestCavityData data = ChestCavityUtil.getData(event.getEntity());
-        data.initAttributeModifier();
+        OrganAttributeUtil.initializeChestCavityAttributes(data);
         if (event.getEntity() instanceof ServerPlayer player) {
             RespawnSafetyUtil.ensureVitalOrgans(player, data);
         }
@@ -351,8 +347,6 @@ public class CommonEventHandler {
      * <p>
      * 拦截不带命中位置的普通实体交互（interact 路径），
      * </p>
-     *
-     * @param event 玩家交互实体事件
      */
     public static void handlerPlayerInteractEvent$EntityInteract(PlayerInteractEvent.EntityInteract event) {
         if (ChestCavityUtil.shouldCancelEntityInteract(event.getEntity(), event.getHand(), event.getTarget())) {
@@ -366,8 +360,6 @@ public class CommonEventHandler {
      * 拦截带命中位置的精确实体交互（interactAt 路径）。优先处理开胸器/分析仪取消；
      * 之后遍历所有器官的 interact 回调，框架根据回调中是否标记 consume 统一处理事件取消。
      * </p>
-     *
-     * @param event 玩家交互实体事件（带命中位置）
      */
     public static void handlerPlayerInteractEvent$EntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
         if (ChestCavityUtil.shouldCancelEntityInteract(event.getEntity(), event.getHand(), event.getTarget())) {
@@ -382,8 +374,6 @@ public class CommonEventHandler {
 
     /**
      * 应用实体解毒效率和凋零化的更改
-     *
-     * @param event 效果能否适用事件
      */
     public static void handlerMobEffectEvent$Applicable(MobEffectEvent.Applicable event) {
         if (event.getEntity().level().isClientSide()) return;
@@ -413,8 +403,6 @@ public class CommonEventHandler {
 
     /**
      * 应用弹射物闪避效果、无重力取消伤害
-     *
-     * @param event 实体即将受伤事件
      */
     public static void handlerLivingIncomingDamageEvent(LivingIncomingDamageEvent event) {
         LivingEntity entity = event.getEntity();
@@ -482,8 +470,6 @@ public class CommonEventHandler {
 
     /**
      * 触发所有器官的被治疗回调
-     *
-     * @param event 实体治疗事件
      */
     public static void handlerLivingHealEvent(LivingHealEvent event) {
         LivingEntity entity = event.getEntity();
@@ -493,8 +479,6 @@ public class CommonEventHandler {
 
     /**
      * 应用实体防御属性的增减伤
-     *
-     * @param event 实体受伤前事件
      */
     public static void handlerLivingDamageEvent$Pre(LivingDamageEvent.Pre event) {
         LivingEntity entity = event.getEntity();
@@ -563,8 +547,6 @@ public class CommonEventHandler {
 
     /**
      * 触发所有器官的受伤结算后回调
-     *
-     * @param event 实体受伤后事件
      */
     public static void handlerLivingDamageEvent$Post(LivingDamageEvent.Post event) {
         LivingEntity entity = event.getEntity();
@@ -574,8 +556,6 @@ public class CommonEventHandler {
 
     /**
      * 显示因开胸而死亡的生物的死亡信息
-     *
-     * @param event 实体死亡事件
      */
     public static void handlerLivingDeathEvent(LivingDeathEvent event) {
         DamageSource source = event.getSource();
@@ -591,8 +571,6 @@ public class CommonEventHandler {
      * <p>
      * 高优先级执行，确保在 NeoForge 拷贝 attachment 之前先清除 organAdded 产生的副作用。
      * </p>
-     *
-     * @param event 实体转换后事件
      */
     public static void handlerLivingConversionEvent$Post$Clean(LivingConversionEvent.Post event) {
         LivingEntity original = event.getEntity();
@@ -611,8 +589,6 @@ public class CommonEventHandler {
      * 先发布 {@link OrganConversionEvent.Pre}（可取消），若未取消则执行默认转换，
      * 再发布 {@link OrganConversionEvent.Post}。
      * </p>
-     *
-     * @param event 实体转换后事件
      */
     public static void handlerLivingConversionEvent$Post(LivingConversionEvent.Post event) {
         LivingEntity original = event.getEntity();
@@ -634,8 +610,6 @@ public class CommonEventHandler {
 
     /**
      * 应用神经效率的挖掘速度改变
-     *
-     * @param event 玩家破坏速度事件
      */
     public static void handlerPlayerEvent$BreakSpeed(PlayerEvent.BreakSpeed event) {
         ChestCavityData data = ChestCavityUtil.getData(event.getEntity());
@@ -655,8 +629,6 @@ public class CommonEventHandler {
 
     /**
      * 应用胸腔Tick
-     *
-     * @param event 实体tick之后事件
      */
     public static void handlerEntityTickEvent$Post(EntityTickEvent.Post event) {
         if (event.getEntity() instanceof LivingEntity entity) {
@@ -665,9 +637,6 @@ public class CommonEventHandler {
     }
 
 
-    /**
-     * @param event 注册命令事件
-     */
     public static void handlerRegisterCommandsEvent(RegisterCommandsEvent event) {
         ChestCavityCommand.register(event.getDispatcher());
     }

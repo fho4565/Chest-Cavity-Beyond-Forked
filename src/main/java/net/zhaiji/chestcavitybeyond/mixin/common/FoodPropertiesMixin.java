@@ -14,8 +14,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(FoodProperties.class)
 public abstract class FoodPropertiesMixin {
-    @Inject(method = "onConsume", at = @At("HEAD"))
-    private void chestCavityBeyond$rememberFood(Level level, LivingEntity user, ItemStack stack, Consumable consumable, CallbackInfo ci) {
+    @Inject(
+        method = "onConsume(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/component/Consumable;)V",
+        at = @At("HEAD")
+    )
+    public void chestCavityBeyond$onConsume(Level level, LivingEntity user, ItemStack stack, Consumable consumable, CallbackInfo ci) {
         if (user instanceof Player player) {
             ((IFoodData) player.getFoodData()).setFood(stack);
         }

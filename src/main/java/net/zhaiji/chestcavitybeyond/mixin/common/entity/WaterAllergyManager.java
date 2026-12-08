@@ -7,6 +7,7 @@ import net.minecraft.world.entity.monster.EnderMan;
 import net.minecraft.world.entity.monster.Strider;
 import net.zhaiji.chestcavitybeyond.util.OrganAttributeUtil;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
@@ -20,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
                 Strider.class
         }
 )
-public class WaterAllergyManager {
+public abstract class WaterAllergyManager {
     /**
      * @see LivingEntityMixin#chestCavityBeyond$aiStep
      * <p>
@@ -28,11 +29,17 @@ public class WaterAllergyManager {
      * </p>
      */
     @Inject(
-            method = "isSensitiveToWater",
-            at = @At("HEAD"),
-            cancellable = true
+        method = "isSensitiveToWater()Z",
+        at = @At("HEAD"),
+        cancellable = true
     )
     public void chestCavityBeyond$isSensitiveToWater(CallbackInfoReturnable<Boolean> cir) {
-        cir.setReturnValue(OrganAttributeUtil.isWaterAllergy((LivingEntity) (Object) this));
+        cir.setReturnValue(OrganAttributeUtil.isWaterAllergy(chestCavityBeyond$self()));
+    }
+
+    // 多目标包含父子类，重映射后的辅助方法需要允许子类访问。
+    @Unique
+    protected LivingEntity chestCavityBeyond$self() {
+        return (LivingEntity) (Object) this;
     }
 }

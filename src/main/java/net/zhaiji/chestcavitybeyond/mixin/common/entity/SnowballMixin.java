@@ -9,13 +9,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(Snowball.class)
-public class SnowballMixin {
+public abstract class SnowballMixin {
     /**
      * 根据水过敏属性设置伤害
      */
     @ModifyVariable(
-            method = "onHitEntity",
-            at = @At("STORE")
+        method = "onHitEntity(Lnet/minecraft/world/phys/EntityHitResult;)V",
+        at = @At("STORE")
     )
     public int chestCavityBeyond$onHitEntity(int i, @Local(argsOnly = true) EntityHitResult result) {
         return MixinUtil.getSnowballDamage(result);

@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LivingBreatheEvent.class)
-public class LivingBreatheEventMixin {
+public abstract class LivingBreatheEventMixin {
     @Shadow
     private int consumeAirAmount;
 
@@ -17,7 +17,7 @@ public class LivingBreatheEventMixin {
     private int refillAirAmount;
 
     @Inject(
-        method = "<init>",
+        method = "<init>(Lnet/minecraft/world/entity/LivingEntity;ZII)V",
         at = @At("RETURN")
     )
     public void chestCavityBeyond$init(

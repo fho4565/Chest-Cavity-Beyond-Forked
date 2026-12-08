@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Gui.class)
-public class GuiMixin {
+public abstract class GuiMixin {
     @Shadow
     @Final
     private Minecraft minecraft;
@@ -27,11 +27,11 @@ public class GuiMixin {
     private PlayerTabOverlay tabList;
 
     @Inject(
-        method = "extractTabList",
+        method = "extractTabList(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
         at = @At("HEAD"),
         cancellable = true
     )
-    private void chestCavityBeyond$getPlayerInfos(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
+    public void chestCavityBeyond$extractTabList(GuiGraphicsExtractor guiGraphics, DeltaTracker deltaTracker, CallbackInfo ci) {
         if (!EasterEggManager.isFoolOrHalloween()) return;
         if (!this.minecraft.options.keyPlayerList.isDown()) {
             this.tabList.setVisible(false);

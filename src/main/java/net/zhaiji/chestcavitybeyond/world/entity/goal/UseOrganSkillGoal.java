@@ -54,11 +54,11 @@ public class UseOrganSkillGoal extends Goal {
     /**
      * 评估触发偏移量：分散各 Mob 的评估时机，避免集中判断
      */
-    private int evalOffset;
+    private int evaluationOffset;
     /**
      * 上次使用的评估间隔配置值，用于检测配置变更后重建随机偏移
      */
-    private int lastEvalInterval = -1;
+    private int lastEvaluationInterval = -1;
 
     private GoalSkillIntent lastUsedIntent = GoalSkillIntent.NONE;
     @Nullable
@@ -79,7 +79,7 @@ public class UseOrganSkillGoal extends Goal {
 
     public UseOrganSkillGoal(Mob mob) {
         this.mob = mob;
-        initEvalOffset(resolveInterval());
+        initializeEvaluationOffset(resolveInterval());
     }
 
     /**
@@ -103,13 +103,13 @@ public class UseOrganSkillGoal extends Goal {
      *
      * @param interval 已解析的偶数评估间隔
      */
-    private void initEvalOffset(int interval) {
-        evalOffset = mob.getRandom().nextInt(interval);
-        // evalOffset 必须与 entityId 同奇偶，确保 modulo 命中时恰好是 canUse 被调用的 tick
-        if (evalOffset % 2 != mob.getId() % 2) {
-            evalOffset = (evalOffset + 1) % interval;
+    private void initializeEvaluationOffset(int interval) {
+        evaluationOffset = mob.getRandom().nextInt(interval);
+        // evaluationOffset 必须与 entityId 同奇偶，确保 modulo 命中时恰好是 canUse 被调用的 tick
+        if (evaluationOffset % 2 != mob.getId() % 2) {
+            evaluationOffset = (evaluationOffset + 1) % interval;
         }
-        lastEvalInterval = interval;
+        lastEvaluationInterval = interval;
     }
 
     @Override
@@ -119,12 +119,12 @@ public class UseOrganSkillGoal extends Goal {
 
         // 检测评估间隔配置变更，变更时重建随机偏移
         int interval = resolveInterval();
-        if (interval != lastEvalInterval) {
-            initEvalOffset(interval);
+        if (interval != lastEvaluationInterval) {
+            initializeEvaluationOffset(interval);
         }
 
         // 间隔触发：modulo + 随机偏移分散所有 Mob 的评估时间，避免同步抖动
-        if (mob.tickCount % interval != evalOffset) {
+        if (mob.tickCount % interval != evaluationOffset) {
             cleanupRememberedTarget();
             return false;
         }
@@ -151,59 +151,7 @@ public class UseOrganSkillGoal extends Goal {
         LivingEntity defaultTarget = resolveTargetWithMemory(GoalSkillTargetResolver.DEFAULT_ENTITY_RESOLVER);
         GoalCombatContext defaultContext = buildCombatContext(defaultTarget, null, selfHealthPercent, nearbyEnemyCount);
 
-        // 动态过滤 + 权重计算
-        List<WeightedCandidate> weightedCandidates = new ArrayList<>();
-        for (SkillCacheEntry skillEntry : cachedSkillEntries) {
-            GoalSkillMetadata metadata = skillEntry.metadata();
-            if (OrganSkillUtil.hasCooldown(mob, skillEntry.stack())) continue;
-            if (!metadata.canUse().test(mob, skillEntry)) continue;
-
-            // 按目标需求分支过滤 + 确定战斗上下文
-            GoalCombatContext combatContext;
-            switch (metadata.targetRequirement()) {
-                case HAS_ENTITY_TARGET -> {
-                    // 无自定义 resolver 时直接复用循环前预计算的 defaultTarget，避免重复执行 resolveTargetWithMemory
-                    LivingEntity effectiveTarget;
-                    if (metadata.entityTargetResolver() != null) {
-                        effectiveTarget = resolveEntityTarget(metadata, skillEntry);
-                    } else {
-                        effectiveTarget = defaultTarget;
-                    }
-                    if (effectiveTarget == null) continue;
-                    // 射程过滤
-                    double entityRange = metadata.entityRangeProvider().apply(mob, effectiveTarget, skillEntry);
-                    if (entityRange > 0 && mob.distanceTo(effectiveTarget) > entityRange) continue;
-                    // 视线过滤（复用 context 已计算的 LOS 避免重复检测）
-                    if (metadata.requireLineOfSight()) {
-                        boolean hasLos = effectiveTarget == defaultTarget
-                                         ? defaultContext.hasLineOfSight()
-                                         : mob.getSensing().hasLineOfSight(effectiveTarget);
-                        if (!hasLos) continue;
-                    }
-                    // 用 effectiveTarget 构建 per-entry context（相同引用则复用 defaultContext，避免重算）
-                    combatContext = effectiveTarget == defaultTarget
-                                    ? defaultContext
-                                    : buildCombatContext(effectiveTarget, null, selfHealthPercent, nearbyEnemyCount);
-                }
-                case HAS_BLOCK_TARGET -> {
-                    BlockPos blockTarget = null;
-                    BiFunction<Mob, SkillCacheEntry, BlockPos> blockResolver = metadata.blockTargetResolver();
-                    if (blockResolver != null) {
-                        blockTarget = blockResolver.apply(mob, skillEntry);
-                        if (blockTarget == null) continue;
-                        double blockRange = metadata.blockRangeProvider().apply(mob, blockTarget, skillEntry);
-                        if (blockRange > 0 && !mob.blockPosition().closerThan(blockTarget, blockRange)) continue;
-                    }
-                    combatContext = buildCombatContext(defaultTarget, blockTarget, selfHealthPercent, nearbyEnemyCount);
-                }
-                default -> combatContext = defaultContext;
-            }
-
-            double weight = calculateWeight(skillEntry, combatContext);
-            if (weight > 0) {
-                weightedCandidates.add(new WeightedCandidate(skillEntry, weight));
-            }
-        }
+        List<WeightedCandidate> weightedCandidates = collectWeightedCandidates(defaultTarget, defaultContext, selfHealthPercent, nearbyEnemyCount);
         if (weightedCandidates.isEmpty()) {
             selectedSkillEntry = null;
             return false;
@@ -211,14 +159,92 @@ public class UseOrganSkillGoal extends Goal {
 
         selectedSkillEntry = weightedRandomSelect(weightedCandidates);
         if (selectedSkillEntry == null) return false;
+        updateRetryCandidates(weightedCandidates);
+        return true;
+    }
+
+    private void updateRetryCandidates(List<WeightedCandidate> weightedCandidates) {
         // 按权重降序保存候选（排除首选）用于 start() 重试，使重试优先尝试次优候选，权重相同时保持原顺序
-        weightedCandidates.sort((a, b) -> Double.compare(b.weight(), a.weight()));
+        weightedCandidates.sort((firstCandidate, secondCandidate) -> Double.compare(secondCandidate.weight(), firstCandidate.weight()));
         availableCandidates.clear();
         for (WeightedCandidate weightedCandidate : weightedCandidates) {
             if (weightedCandidate.skillEntry() == selectedSkillEntry) continue;
             availableCandidates.add(weightedCandidate.skillEntry());
         }
-        return true;
+    }
+
+    private List<WeightedCandidate> collectWeightedCandidates(
+        @Nullable LivingEntity defaultTarget,
+        GoalCombatContext defaultContext,
+        double selfHealthPercent,
+        int nearbyEnemyCount
+    ) {
+        List<WeightedCandidate> weightedCandidates = new ArrayList<>();
+        for (SkillCacheEntry skillEntry : cachedSkillEntries) {
+            GoalSkillMetadata metadata = skillEntry.metadata();
+            if (OrganSkillUtil.hasCooldown(mob, skillEntry.stack())) continue;
+            if (!metadata.canUse().test(mob, skillEntry)) continue;
+
+            GoalCombatContext combatContext = resolveEvaluationContext(skillEntry, defaultTarget, defaultContext, selfHealthPercent, nearbyEnemyCount);
+            if (combatContext == null) continue;
+
+            double weight = calculateWeight(skillEntry, combatContext);
+            if (weight > 0) {
+                weightedCandidates.add(new WeightedCandidate(skillEntry, weight));
+            }
+        }
+        return weightedCandidates;
+    }
+
+    @Nullable
+    private GoalCombatContext resolveEvaluationContext(
+        SkillCacheEntry skillEntry,
+        @Nullable LivingEntity defaultTarget,
+        GoalCombatContext defaultContext,
+        double selfHealthPercent,
+        int nearbyEnemyCount
+    ) {
+        GoalSkillMetadata metadata = skillEntry.metadata();
+        GoalCombatContext combatContext;
+        switch (metadata.targetRequirement()) {
+            case HAS_ENTITY_TARGET -> {
+                // 无自定义 resolver 时直接复用循环前预计算的 defaultTarget，避免重复执行 resolveTargetWithMemory
+                LivingEntity effectiveTarget;
+                if (metadata.entityTargetResolver() != null) {
+                    effectiveTarget = resolveEntityTarget(metadata, skillEntry);
+                } else {
+                    effectiveTarget = defaultTarget;
+                }
+                if (effectiveTarget == null) return null;
+                // 射程过滤
+                double entityRange = metadata.entityRangeProvider().apply(mob, effectiveTarget, skillEntry);
+                if (entityRange > 0 && mob.distanceTo(effectiveTarget) > entityRange) return null;
+                // 视线过滤（复用 context 已计算的 LOS 避免重复检测）
+                if (metadata.requireLineOfSight()) {
+                    boolean hasLineOfSight = effectiveTarget == defaultTarget
+                                             ? defaultContext.hasLineOfSight()
+                                             : mob.getSensing().hasLineOfSight(effectiveTarget);
+                    if (!hasLineOfSight) return null;
+                }
+                // 用 effectiveTarget 构建 per-entry context（相同引用则复用 defaultContext，避免重算）
+                combatContext = effectiveTarget == defaultTarget
+                                ? defaultContext
+                                : buildCombatContext(effectiveTarget, null, selfHealthPercent, nearbyEnemyCount);
+            }
+            case HAS_BLOCK_TARGET -> {
+                BlockPos blockTarget = null;
+                BiFunction<Mob, SkillCacheEntry, BlockPos> blockResolver = metadata.blockTargetResolver();
+                if (blockResolver != null) {
+                    blockTarget = blockResolver.apply(mob, skillEntry);
+                    if (blockTarget == null) return null;
+                    double blockRange = metadata.blockRangeProvider().apply(mob, blockTarget, skillEntry);
+                    if (blockRange > 0 && !mob.blockPosition().closerThan(blockTarget, blockRange)) return null;
+                }
+                combatContext = buildCombatContext(defaultTarget, blockTarget, selfHealthPercent, nearbyEnemyCount);
+            }
+            default -> combatContext = defaultContext;
+        }
+        return combatContext;
     }
 
     @Override
@@ -287,6 +313,18 @@ public class UseOrganSkillGoal extends Goal {
             return false;
         }
 
+        completeSuccessfulSkill(skillEntry, data, slotContext, entityTarget, preEvent);
+        return true;
+    }
+
+    private void completeSuccessfulSkill(
+        SkillCacheEntry skillEntry,
+        ChestCavityData data,
+        ChestCavitySlotContext slotContext,
+        @Nullable LivingEntity entityTarget,
+        OrganSkillUseEvent.Pre preEvent
+    ) {
+        GoalSkillMetadata metadata = skillEntry.metadata();
         // 技能成功且有目标 → 刷新记忆，被动生物的 lastHurtByMob 过期后，靠持续攻击保持记忆不超时
         if (entityTarget != null && entityTarget != mob && entityTarget.isAlive() && !entityTarget.isRemoved()) {
             rememberedTarget = entityTarget;
@@ -306,7 +344,6 @@ public class UseOrganSkillGoal extends Goal {
 
         // lastUsedIntent 只在成功时更新，避免失败的技能也触发重复惩罚
         lastUsedIntent = metadata.intent();
-        return true;
     }
 
     /**
@@ -432,7 +469,7 @@ public class UseOrganSkillGoal extends Goal {
                                 livingEntity == mob.getTarget()
                                 || livingEntity == mob.getLastHurtByMob()
                                 || livingEntity == rememberedTarget
-                                || (livingEntity instanceof Mob m && m.getTarget() == mob)
+                                || (livingEntity instanceof Mob otherMob && otherMob.getTarget() == mob)
                             )
         ).size();
     }
@@ -442,9 +479,9 @@ public class UseOrganSkillGoal extends Goal {
         NavigableMap<Double, SkillCacheEntry> weightedMap = new TreeMap<>();
         double totalWeight = 0;
 
-        for (WeightedCandidate wc : weightedCandidates) {
-            totalWeight += wc.weight();
-            weightedMap.put(totalWeight, wc.skillEntry());
+        for (WeightedCandidate weightedCandidate : weightedCandidates) {
+            totalWeight += weightedCandidate.weight();
+            weightedMap.put(totalWeight, weightedCandidate.skillEntry());
         }
 
         if (totalWeight <= 0) return null;

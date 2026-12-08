@@ -23,13 +23,19 @@ public abstract class EndCrystalRendererMixin {
     @Unique
     private static final ContextKey<List<Vec3>> CRYSTAL_BEAMS = new ContextKey<>(ChestCavityBeyond.of("crystal_beams"));
 
-    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/boss/enderdragon/EndCrystal;Lnet/minecraft/client/renderer/entity/state/EndCrystalRenderState;F)V", at = @At("RETURN"))
-    private void chestCavityBeyond$extractBeams(EndCrystal crystal, EndCrystalRenderState state, float partialTicks, CallbackInfo ci) {
+    @Inject(
+        method = "extractRenderState(Lnet/minecraft/world/entity/boss/enderdragon/EndCrystal;Lnet/minecraft/client/renderer/entity/state/EndCrystalRenderState;F)V",
+        at = @At("RETURN")
+    )
+    public void chestCavityBeyond$extractRenderState(EndCrystal crystal, EndCrystalRenderState state, float partialTicks, CallbackInfo ci) {
         state.setRenderData(CRYSTAL_BEAMS, MixinClientUtil.extractCrystalBeams(crystal, partialTicks));
     }
 
-    @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/EndCrystalRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At("HEAD"))
-    private void chestCavityBeyond$submitBeams(EndCrystalRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera, CallbackInfo ci) {
+    @Inject(
+        method = "submit(Lnet/minecraft/client/renderer/entity/state/EndCrystalRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
+        at = @At("HEAD")
+    )
+    public void chestCavityBeyond$submit(EndCrystalRenderState state, PoseStack pose, SubmitNodeCollector collector, CameraRenderState camera, CallbackInfo ci) {
         MixinClientUtil.submitCrystalBeams(state, state.getRenderDataOrDefault(CRYSTAL_BEAMS, List.of()), pose, collector);
     }
 }

@@ -38,6 +38,7 @@ public final class JeiEntityRecipeSlotRenderer implements IIngredientRenderer<Je
         renderAt(guiGraphics, ingredient, posX, posY);
     }
 
+    @SuppressWarnings("removal")
     @Override
     public void render(GuiGraphicsExtractor guiGraphics, JeiEntityIngredient ingredient) {
         renderAt(guiGraphics, ingredient, 0, 0);
@@ -80,6 +81,7 @@ public final class JeiEntityRecipeSlotRenderer implements IIngredientRenderer<Je
         return JeiEntityIngredientRenderer.createTooltip(ingredient);
     }
 
+    @SuppressWarnings("removal")
     @Override
     public List<Component> getTooltip(JeiEntityIngredient ingredient, TooltipFlag tooltipFlag) {
         return JeiEntityIngredientRenderer.createTooltip(ingredient);

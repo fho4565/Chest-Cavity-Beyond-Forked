@@ -50,6 +50,7 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.BiConsumer;
 
 public class ChestCavityUtil {
     /**
@@ -240,36 +241,21 @@ public class ChestCavityUtil {
      * 胸腔打开时遍历所有器官
      */
     public static void chestCavityOpen(ChestCavityData data) {
-        for (int i = 0; i < data.getSlots(); i++) {
-            ItemStack stack = data.getStackInSlot(i);
-            if (!stack.isEmpty()) {
-                getOrganCap(stack).chestCavityOpen(createContext(data, i, stack));
-            }
-        }
+        forEachOrgan(data, (organ, context) -> organ.chestCavityOpen(context));
     }
 
     /**
      * 胸腔关闭时遍历所有器官
      */
     public static void chestCavityClose(ChestCavityData data) {
-        for (int i = 0; i < data.getSlots(); i++) {
-            ItemStack stack = data.getStackInSlot(i);
-            if (!stack.isEmpty()) {
-                getOrganCap(stack).chestCavityClose(createContext(data, i, stack));
-            }
-        }
+        forEachOrgan(data, (organ, context) -> organ.chestCavityClose(context));
     }
 
     /**
      * 遍历所有器官触发受到伤害前回调
      */
     public static void incomingDamage(ChestCavityData data, LivingIncomingDamageEvent event) {
-        for (int i = 0; i < data.getSlots(); i++) {
-            ItemStack stack = data.getStackInSlot(i);
-            if (!stack.isEmpty()) {
-                getOrganCap(stack).incomingDamage(createContext(data, i, stack), event);
-            }
-        }
+        forEachOrgan(data, (organ, context) -> organ.incomingDamage(context, event));
     }
 
     /**
@@ -281,46 +267,35 @@ public class ChestCavityUtil {
         DamageSource source,
         DamageContainer damageContainer
     ) {
-        for (int i = 0; i < data.getSlots(); i++) {
-            ItemStack stack = data.getStackInSlot(i);
-            if (!stack.isEmpty()) {
-                getOrganCap(stack).attack(createContext(data, i, stack), target, source, damageContainer);
-            }
-        }
+        forEachOrgan(data, (organ, context) -> organ.attack(context, target, source, damageContainer));
     }
 
     /**
      * 遍历所有器官触发受伤回调
      */
     public static void hurt(ChestCavityData data, DamageSource source, DamageContainer damageContainer) {
-        for (int i = 0; i < data.getSlots(); i++) {
-            ItemStack stack = data.getStackInSlot(i);
-            if (!stack.isEmpty()) {
-                getOrganCap(stack).hurt(createContext(data, i, stack), source, damageContainer);
-            }
-        }
+        forEachOrgan(data, (organ, context) -> organ.hurt(context, source, damageContainer));
     }
 
     /**
      * 遍历所有器官触发受伤结算后回调
      */
     public static void afterHurt(ChestCavityData data, LivingDamageEvent.Post event) {
-        for (int i = 0; i < data.getSlots(); i++) {
-            ItemStack stack = data.getStackInSlot(i);
-            if (!stack.isEmpty()) {
-                getOrganCap(stack).afterHurt(createContext(data, i, stack), event);
-            }
-        }
+        forEachOrgan(data, (organ, context) -> organ.afterHurt(context, event));
     }
 
     /**
      * 遍历所有器官触发被治疗回调
      */
     public static void heal(ChestCavityData data, LivingHealEvent event) {
-        for (int i = 0; i < data.getSlots(); i++) {
-            ItemStack stack = data.getStackInSlot(i);
+        forEachOrgan(data, (organ, context) -> organ.heal(context, event));
+    }
+
+    private static void forEachOrgan(ChestCavityData data, BiConsumer<Organ, ChestCavitySlotContext> consumer) {
+        for (int index = 0; index < data.getSlots(); index++) {
+            ItemStack stack = data.getStackInSlot(index);
             if (!stack.isEmpty()) {
-                getOrganCap(stack).heal(createContext(data, i, stack), event);
+                consumer.accept(getOrganCap(stack), createContext(data, index, stack));
             }
         }
     }

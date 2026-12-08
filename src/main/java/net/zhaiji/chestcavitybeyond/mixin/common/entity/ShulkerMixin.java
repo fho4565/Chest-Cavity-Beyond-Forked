@@ -26,11 +26,11 @@ public abstract class ShulkerMixin extends AbstractGolem {
      * 没有末影属性不允许传送
      */
     @ModifyExpressionValue(
-            method = "tick",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/monster/Shulker;isPassenger()Z"
-            )
+        method = "tick()V",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/monster/Shulker;isPassenger()Z"
+        )
     )
     public boolean chestCavityBeyond$tick(boolean original) {
         // 由于最终值要取反，所以此处需要判断小于等于0
@@ -41,11 +41,11 @@ public abstract class ShulkerMixin extends AbstractGolem {
      * 没有末影属性不允许传送
      */
     @ModifyExpressionValue(
-            method = "teleportSomewhere",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/entity/monster/Shulker;isAlive()Z"
-            )
+        method = "teleportSomewhere()Z",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/entity/monster/Shulker;isAlive()Z"
+        )
     )
     public boolean chestCavityBeyond$teleportSomewhere(boolean original) {
         return original && getAttributeValue(InitAttribute.ENDER) > 0;
@@ -61,9 +61,9 @@ public abstract class ShulkerMixin extends AbstractGolem {
          * 没有潜隐脾脏禁止发射子弹
          */
         @Inject(
-                method = "tick",
-                at = @At("HEAD"),
-                cancellable = true
+            method = "tick()V",
+            at = @At("HEAD"),
+            cancellable = true
         )
         public void chestCavityBeyond$tick(CallbackInfo ci) {
             if (!ChestCavityUtil.getData(this$0).hasOrgan(InitItem.SHULKER_SPLEEN.get())) {

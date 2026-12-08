@@ -18,7 +18,7 @@ public abstract class AllayMixin extends PathfinderMob {
 
     // 补充便携唱片机的实时距离判定，避免悦灵离开起跳位置后停止跳舞。
     @ModifyExpressionValue(
-        method = "shouldStopDancing",
+        method = "shouldStopDancing()Z",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/core/BlockPos;closerToCenterThan(Lnet/minecraft/core/Position;D)Z"
@@ -33,7 +33,7 @@ public abstract class AllayMixin extends PathfinderMob {
 
     // 补充非方块播放源的判定，避免悦灵立刻停止跳舞。
     @ModifyExpressionValue(
-        method = "shouldStopDancing",
+        method = "shouldStopDancing()Z",
         at = @At(
             value = "INVOKE",
             target = "Lnet/minecraft/world/level/block/state/BlockState;is(Ljava/lang/Object;)Z"

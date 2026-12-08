@@ -50,7 +50,7 @@ public class RespawnSafetyUtil {
             }
         }
 
-        data.initAttributeModifier();
+        OrganAttributeUtil.initializeChestCavityAttributes(data);
         data.sync();
     }
 

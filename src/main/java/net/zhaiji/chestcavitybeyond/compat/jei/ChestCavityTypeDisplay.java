@@ -1,6 +1,5 @@
 package net.zhaiji.chestcavitybeyond.compat.jei;
 
-import net.minecraft.core.NonNullList;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
@@ -15,7 +14,11 @@ import java.util.List;
  * </p>
  */
 public record ChestCavityTypeDisplay(Identifier typeId, ChestCavityType type, List<EntityType<?>> entities) {
-    public NonNullList<Item> getOrgans() {
+    public ChestCavityTypeDisplay {
+        entities = List.copyOf(entities);
+    }
+
+    public List<Item> getOrgans() {
         return type.getOrgans();
     }
 

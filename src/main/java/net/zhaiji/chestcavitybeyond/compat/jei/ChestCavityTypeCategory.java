@@ -15,7 +15,6 @@ import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeIngredientRole;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
@@ -98,7 +97,7 @@ public class ChestCavityTypeCategory extends AbstractRecipeCategory<ChestCavityT
     @Override
     public void setRecipe(IRecipeLayoutBuilder builder, ChestCavityTypeDisplay display, IFocusGroup focuses) {
         // 器官网格
-        NonNullList<Item> organs = display.getOrgans();
+        List<Item> organs = display.getOrgans();
         int slots = display.getSlots();
         int rows = slots / ChestCavityPageScrollWidget.GRID_COLS;
         IIngredientAcceptor<?> organInputs = builder.addInvisibleIngredients(RecipeIngredientRole.INPUT);

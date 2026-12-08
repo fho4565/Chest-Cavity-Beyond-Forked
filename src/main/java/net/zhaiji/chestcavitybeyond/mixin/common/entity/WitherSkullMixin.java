@@ -16,12 +16,12 @@ public abstract class WitherSkullMixin extends AbstractHurtingProjectile {
     }
 
     @ModifyArg(
-            method = "onHit",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/world/level/Level;explode(Lnet/minecraft/world/entity/Entity;DDDFZLnet/minecraft/world/level/Level$ExplosionInteraction;)V"
-            ),
-            index = 6
+        method = "onHit(Lnet/minecraft/world/phys/HitResult;)V",
+        at = @At(
+            value = "INVOKE",
+            target = "Lnet/minecraft/world/level/Level;explode(Lnet/minecraft/world/entity/Entity;DDDFZLnet/minecraft/world/level/Level$ExplosionInteraction;)V"
+        ),
+        index = 6
     )
     public Level.ExplosionInteraction chestCavityBeyond$onHit(Level.ExplosionInteraction explosionInteraction) {
         // 玩家造成的爆炸不会炸掉方块

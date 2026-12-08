@@ -16,8 +16,8 @@ public class ChestCavityRegisterCompletedEvent extends Event implements IModBusE
      *
      * @return 胸腔类型注册表
      */
-    public Map<Identifier, ChestCavityType> getChestCavityTypeRegistry() {
-        return ChestCavityTypeManager.CHEST_CAVITY_TYPE_REGISTRY;
+    public Map<Identifier, ChestCavityType> getChestCavityTypes() {
+        return ChestCavityTypeManager.getRegisteredTypes();
     }
 
     /**
@@ -25,8 +25,16 @@ public class ChestCavityRegisterCompletedEvent extends Event implements IModBusE
      *
      * @return 实体-胸腔类型映射
      */
-    public Map<EntityType<? extends LivingEntity>, ChestCavityType> getEntityChestCavityTypeMap() {
-        return ChestCavityTypeManager.ENTITY_CHEST_CAVITY_TYPE_MAP;
+    public Map<EntityType<? extends LivingEntity>, ChestCavityType> getEntityAssignments() {
+        return ChestCavityTypeManager.getEntityAssignments();
+    }
+
+    public ChestCavityType registerChestCavityType(ChestCavityType chestCavityType) {
+        return ChestCavityTypeManager.registerType(chestCavityType);
+    }
+
+    public boolean removeChestCavityType(Identifier typeId) {
+        return ChestCavityTypeManager.removeType(typeId);
     }
 
     /**
@@ -36,7 +44,7 @@ public class ChestCavityRegisterCompletedEvent extends Event implements IModBusE
      * @param chestCavityType 胸腔类型
      */
     public void replaceEntityChestCavityType(EntityType<? extends LivingEntity> entityType, ChestCavityType chestCavityType) {
-        ChestCavityTypeManager.ENTITY_CHEST_CAVITY_TYPE_MAP.put(entityType, chestCavityType);
+        ChestCavityTypeManager.assignEntityType(entityType, chestCavityType);
     }
 
     /**
@@ -45,6 +53,6 @@ public class ChestCavityRegisterCompletedEvent extends Event implements IModBusE
      * @param entityType 实体类型
      */
     public void removeEntityChestCavityType(EntityType<? extends LivingEntity> entityType) {
-        ChestCavityTypeManager.ENTITY_CHEST_CAVITY_TYPE_MAP.remove(entityType);
+        ChestCavityTypeManager.removeEntityType(entityType);
     }
 }

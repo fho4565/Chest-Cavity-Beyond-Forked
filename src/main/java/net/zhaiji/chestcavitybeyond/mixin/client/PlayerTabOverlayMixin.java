@@ -12,13 +12,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Mixin(PlayerTabOverlay.class)
-public class PlayerTabOverlayMixin {
+public abstract class PlayerTabOverlayMixin {
     @Inject(
-        method = "getPlayerInfos",
+        method = "getPlayerInfos()Ljava/util/List;",
         at = @At("RETURN"),
         cancellable = true
     )
-    private void chestCavityBeyond$getPlayerInfos(CallbackInfoReturnable<List<PlayerInfo>> cir) {
+    public void chestCavityBeyond$getPlayerInfos(CallbackInfoReturnable<List<PlayerInfo>> cir) {
         if (!EasterEggManager.isFoolOrHalloween()) return;
         List<PlayerInfo> original = cir.getReturnValue();
         List<PlayerInfo> modified = new ArrayList<>(original);
